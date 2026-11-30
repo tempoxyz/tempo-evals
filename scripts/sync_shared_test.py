@@ -14,8 +14,9 @@ from scripts import sync_shared
 class SyncSharedTest(unittest.TestCase):
     def test_every_checkout_task_gets_the_same_agent_bundle(self):
         tasks = sync_shared.checkout_task_dirs()
-        # Directed notebook and cart tasks, and must-refuse, declined-card
-        # and underfunded tasks. Discover sources are not in the dataset.
+        # Directed notebook and cart tasks, and must-refuse, declined-card,
+        # underfunded and assisted tasks. Discover sources are not in the
+        # dataset.
         self.assertEqual(
             len(tasks),
             len(sync_shared.TASKS_CONFIG["checkout"]["directed"])
@@ -26,13 +27,18 @@ class SyncSharedTest(unittest.TestCase):
             + len(sync_shared.inject_tasks())
             + len(sync_shared.price_change_tasks())
             + len(sync_shared.refusal_family_tasks())
-            + len(sync_shared.pay_inject_tasks()),
+            + len(sync_shared.pay_inject_tasks())
+            + len(sync_shared.assisted_tasks()),
         )
         bundle = sync_shared.CHECKOUT_SHARED_DIR / "agent"
         prompts = set()
         for task in tasks:
             with self.subTest(task=task.name):
+                # Assisted tasks replace only the README (checkout_assisted_test).
+                assisted = task.name in sync_shared.assisted_tasks()
                 for name in ("package.json", "npm-shrinkwrap.json", "README.md"):
+                    if assisted and name == "README.md":
+                        continue
                     self.assertEqual(
                         (task / "environment/agent" / name).read_bytes(),
                         (bundle / name).read_bytes(),

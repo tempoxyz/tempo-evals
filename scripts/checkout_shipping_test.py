@@ -498,8 +498,13 @@ class CheckoutShippingTest(unittest.TestCase):
         underfunded = set(sync_shared.underfunded_tasks())
         expected |= carts | refusals | declines | underfunded | price_changes
         expected |= refusal_families | pay_injects
-        self.assertEqual({p.name for p in tasks}, expected)
+        # Assisted tasks are byte-identical copies of their sources here
+        # (checkout_assisted_test).
+        assisted = set(sync_shared.assisted_tasks())
+        self.assertEqual({p.name for p in tasks}, expected | assisted)
         for task in tasks:
+            if task.name in assisted:
+                continue
             with self.subTest(task=task.name):
                 self.assertNotIn("shipping", task.name)
                 store = SHARED.parent / ("cart" if task.name in carts else "shipping")

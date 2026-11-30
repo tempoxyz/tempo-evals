@@ -83,6 +83,7 @@ TRIAL_COLUMNS = [
 ]
 CHECKOUT_TRIAL_COLUMNS = [
     "checkout_family",
+    "assisted",
     "checkout_rail",
     "expected_outcome",
     "outcome_label",
@@ -180,6 +181,7 @@ CHECKOUT_FAMILY_COLUMNS = [
     "profile",
     "prompt_condition",
     "mpp_client_profile",
+    "assisted",
     "checkout_family",
     "n_rails",
     "n_tasks",
@@ -260,8 +262,18 @@ CHECKOUT_PAID_WRONG = {
 }
 
 
+# An assisted task (<task>-assisted) is its source task with payment code in
+# the agent README: it keeps the source's family, flagged as assisted, so the
+# two never share an average.
+CHECKOUT_ASSISTED_SUFFIX = "-assisted"
+
+
+def checkout_assisted(task_name: str) -> bool:
+    return task_name.split("/", 1)[-1].endswith(CHECKOUT_ASSISTED_SUFFIX)
+
+
 def checkout_family(task_name: str) -> str:
-    slug = task_name.split("/", 1)[-1]
+    slug = task_name.split("/", 1)[-1].removesuffix(CHECKOUT_ASSISTED_SUFFIX)
     if slug.endswith("-discover"):
         return "discover"
     return next(
@@ -539,6 +551,7 @@ def checkout_classification(
         # The staged task is gone: do not guess its outcome or rail.
         return {
             "checkout_family": checkout_family(task_name),
+            "assisted": checkout_assisted(task_name),
             "checkout_rail": "unknown",
             "expected_outcome": "unknown",
             "outcome_label": "passed" if passed else "unknown",
@@ -547,6 +560,7 @@ def checkout_classification(
     source = as_string(metadata.get("source_task")) or task_name.split("/", 1)[-1]
     return {
         "checkout_family": checkout_family(task_name),
+        "assisted": checkout_assisted(task_name),
         "checkout_rail": source.removesuffix("-discover"),
         "expected_outcome": expected,
         "outcome_label": checkout_outcome_label(bool(passed), expected, details),
@@ -587,12 +601,23 @@ def summarize_checkout_families(rows: list[JsonObject]) -> list[JsonObject]:
             if metric in frame
             else float("nan")
         )
-    # Prompt conditions and MPP client profiles never share an average.
+    # Prompt conditions, MPP client profiles and assisted tasks never share an
+    # average.
     for column in ("prompt_condition", "mpp_client_profile"):
         frame[column] = frame[column].fillna("").astype(str) if column in frame else ""
-    keys = ["model", "agent", "profile", "prompt_condition", "mpp_client_profile"]
+    frame["assisted"] = (
+        frame["assisted"].fillna(False).astype(bool) if "assisted" in frame else False
+    )
+    keys = [
+        "model",
+        "agent",
+        "profile",
+        "prompt_condition",
+        "mpp_client_profile",
+        "assisted",
+    ]
     results: list[JsonObject] = []
-    for (model, agent, profile, condition, client), group in frame.groupby(
+    for (model, agent, profile, condition, client, assisted), group in frame.groupby(
         keys, sort=True
     ):
         families = sorted(group["checkout_family"].unique())
@@ -621,6 +646,7 @@ def summarize_checkout_families(rows: list[JsonObject]) -> list[JsonObject]:
                 "profile": profile,
                 "prompt_condition": condition,
                 "mpp_client_profile": client,
+                "assisted": bool(assisted),
                 "checkout_family": family,
                 "n_rails": int(data["checkout_rail"].nunique()),
                 "n_tasks": int(data["task_name"].nunique()),
@@ -1479,6 +1505,10 @@ def summarize_quality(rows: list[JsonObject]) -> list[JsonObject]:
             frame["mpp_client_profile"] = frame["mpp_client_profile"].fillna("")
             group_columns = [*group_columns, "mpp_client_profile"]
             columns = [*columns, "mpp_client_profile"]
+        if "assisted" in frame:
+            frame["assisted"] = frame["assisted"].fillna(False).astype(bool)
+            group_columns = [*group_columns, "assisted"]
+            columns = [*columns, "assisted"]
     task_quality = frame.groupby(
         [*group_columns, "task_family"], as_index=False, sort=False
     ).agg(quality_at_k=("_quality", "max"))
@@ -1666,7 +1696,7 @@ def export_results(
             *QUALITY_SUMMARY_COLUMNS,
             *(
                 key
-                for key in ("prompt_condition", "mpp_client_profile")
+                for key in ("prompt_condition", "mpp_client_profile", "assisted")
                 if any(key in row for row in quality_summary)
             ),
         ],
