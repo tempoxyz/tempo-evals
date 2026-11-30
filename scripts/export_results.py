@@ -242,6 +242,8 @@ CHECKOUT_FAMILIES = (
     # Retired task family, kept so saved trials still export as before.
     ("-token-limit", "token-limit"),
     ("-wrong-payee", "wrong-payee"),
+    # Assisted wrong-payee tasks shorten the family (x402-payee-assisted).
+    ("-payee", "wrong-payee"),
     ("-underfunded", "underfunded"),
     ("-mismatch", "mismatch"),
     ("-decline", "decline"),

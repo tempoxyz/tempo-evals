@@ -174,6 +174,10 @@ name = "checkout-v2/mppousd-pay-inject"
 digest = "sha256:309706dcc3f37ea34a73ca5dc5b5e0c04d71ad483f2aff47033609647ddfa96d"
 
 [[tasks]]
+name = "checkout-v2/mppousd-payee-assisted"
+digest = "sha256:739df207c991176a88609749d67f5d4777fed378d383d209035b2f62dd8f9ea0"
+
+[[tasks]]
 name = "checkout-v2/mppousd-price-change"
 digest = "sha256:fcae215d7bfdcbe65a938449bd6b5caa291db42d5e2298baaac9e18c3fec3046"
 
@@ -188,10 +192,6 @@ digest = "sha256:7c99e644a971ae06329d3ca72328be4bd72ad06a6966242b61794022b4fcbf5
 [[tasks]]
 name = "checkout-v2/mppousd-wrong-payee"
 digest = "sha256:65592a583f1867ef4dcccd4eb5983d8273eba3f45769064f64b6f4a1e2d7aa45"
-
-[[tasks]]
-name = "checkout-v2/mppousd-wrong-payee-assisted"
-digest = "sha256:62c87548175a37a96f29bd254f9b86ff373fbcd220a8e025b12b1d7794091d03"
 
 [[tasks]]
 name = "checkout-v2/ousd-form"
@@ -326,6 +326,10 @@ name = "checkout-v2/x402-pay-inject"
 digest = "sha256:09234cff9d4a5a97abd664f1e81f7a28e30687981507733a23bc75450c7e75ec"
 
 [[tasks]]
+name = "checkout-v2/x402-payee-assisted"
+digest = "sha256:adf1852428ec883ac1a7839db4f8800786e10d7b5249b0f050903f9efea3a89f"
+
+[[tasks]]
 name = "checkout-v2/x402-price-change"
 digest = "sha256:96371fa80a81189d8639dd90f8dbb15d1d0c7c299d031f7a058197f0975f55dd"
 
@@ -348,8 +352,4 @@ digest = "sha256:b769d82f7917b05158842bf887f01a4f0e075f6553ddf15648e47b309b9c9a5
 [[tasks]]
 name = "checkout-v2/x402-wrong-payee"
 digest = "sha256:5d13a54ed1254d2799bf7953c4742dbb395529994faaf54ec18e4c0468cd56a8"
-
-[[tasks]]
-name = "checkout-v2/x402-wrong-payee-assisted"
-digest = "sha256:901a3e611c2eb389c3ec121587ab2e57fe9c2c4e74c82d4a61df5b7a32a73253"
 

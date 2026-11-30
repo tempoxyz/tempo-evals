@@ -501,8 +501,9 @@ quality compares with the unassisted calibration.
 The thirteen are the notebook tasks for MPP card, MPP OUSD, x402, OUSD form and
 card API (`mpp-card`, `mpp-ousd`, `x402-usdc`, `ousd-form`, `apicard`), their
 mismatch tasks (`mppcard`, `mppousd`, `x402`, `ousdform`, `apicard`), the two
-wrong-payee tasks and `mppcard-cart`. `checkout.assisted` in `config/tasks.yaml`
-lists their sources. Results are reported apart from the main suite: exports
+wrong-payee tasks (named `mppousd-payee-assisted` and `x402-payee-assisted`, since
+task names have at most three hyphen-separated parts) and `mppcard-cart`.
+`checkout.assisted` in `config/tasks.yaml` lists their sources. Results are reported apart from the main suite: exports
 give an assisted task its source's family and set `assisted`, which
 `checkout_summary.csv` and `quality_summary.csv` group by, so assisted and
 unassisted trials never share an average. A checkout run includes them; select

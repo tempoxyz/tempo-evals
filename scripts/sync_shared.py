@@ -1916,10 +1916,19 @@ CHECKOUT_ASSISTED_SNIPPETS = {
 }
 
 
+def assisted_slug(source: str) -> str:
+    """The source name an assisted task is named after.
+
+    Task slugs have at most three hyphen-separated tokens, so wrong-payee
+    sources shorten their family to "payee" (x402-payee-assisted).
+    """
+    return source.replace("-wrong-payee", "-payee")
+
+
 def assisted_tasks() -> dict[str, str]:
     """Map each assisted task to the generated task it copies."""
     return {
-        f"{source}-assisted": source
+        f"{assisted_slug(source)}-assisted": source
         for source in TASKS_CONFIG["checkout"].get("assisted", [])
     }
 

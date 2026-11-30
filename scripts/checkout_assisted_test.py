@@ -34,7 +34,9 @@ class CheckoutAssistedTest(unittest.TestCase):
         self.assertEqual(len(tasks), 13)
         for name, source in tasks.items():
             with self.subTest(task=name):
-                self.assertEqual(name, f"{source}-assisted")
+                self.assertEqual(name, f"{sync_shared.assisted_slug(source)}-assisted")
+                # Task slugs have at most three hyphen-separated tokens.
+                self.assertLessEqual(len(name.split("-")), 3)
                 self.assertFalse(source.endswith("-assisted"))
                 self.assertTrue((TASKS / source / "task.toml").is_file())
                 metadata = tomllib.loads((TASKS / source / "task.toml").read_text())
@@ -148,7 +150,7 @@ class CheckoutAssistedTest(unittest.TestCase):
             ("checkout-v2/mpp-card-assisted", "notebook", True),
             ("checkout-v2/mppcard-cart-assisted", "cart", True),
             ("checkout-v2/x402-mismatch-assisted", "mismatch", True),
-            ("checkout-v2/x402-wrong-payee-assisted", "wrong-payee", True),
+            ("checkout-v2/x402-payee-assisted", "wrong-payee", True),
             ("checkout-v2/x402-wrong-payee", "wrong-payee", False),
         ):
             with self.subTest(task=name):
