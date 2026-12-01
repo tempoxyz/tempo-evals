@@ -3,8 +3,8 @@
 # Both roles use write-once tags in the existing public GHCR package. Local
 # runs build those tags from the checkout; Daytona resolves them to digests.
 images:
-  agent: ghcr.io/tempoxyz/stable-bench-base:agent-source-9766b1165545b3c8840e7c007ec03737984ee946d20d77e5f9a7c52d99c7e4bc
-  verifier: ghcr.io/tempoxyz/stable-bench-base:verifier-source-9766b1165545b3c8840e7c007ec03737984ee946d20d77e5f9a7c52d99c7e4bc
+  agent: ghcr.io/tempoxyz/stable-bench-base:agent-source-b6b232160fe22a63861c5dd147416ec096b8dbe684633a6ead61ac3453e1fddd
+  verifier: ghcr.io/tempoxyz/stable-bench-base:verifier-source-b6b232160fe22a63861c5dd147416ec096b8dbe684633a6ead61ac3453e1fddd
 
 # MCP servers may expose tools directly or through a progressive catalog. The
 # MCP efficiency suite preserves its profile allowlists in either mode.

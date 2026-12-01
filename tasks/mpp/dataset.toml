@@ -11,37 +11,37 @@ name = "Tempo Labs"
 
 [[tasks]]
 name = "tempo/mpp-client-access-keys"
-digest = "sha256:86c0d1c6fce1254aa7289a3b4bd95d2b8a014a9b403fd73dd85aaffc0d54e35b"
+digest = "sha256:b864b853d00fd5bf3c71a458a82f7146908240ea4a398d71b70b5f5656a7bd4b"
 
 [[tasks]]
 name = "tempo/mpp-server-charge-and-session"
-digest = "sha256:d226a13f418faf3b3a4b7554c54727c5981ff8003f6dcdb7079d27530f918638"
+digest = "sha256:bd67aa0cdacd62a2ae7d46943b688376aadb75ec16f891136c27a00daf355509"
 
 [[tasks]]
 name = "tempo/mpp-server-charge-pathusd"
-digest = "sha256:db9b6670f8f94cfcef1fde9379d37ce12b8d5782ce33ad0f964344294e14aeaf"
+digest = "sha256:0a0de14a1063b2c2565485810ebad3c44158d17eb4b1507831e2e16e349586aa"
 
 [[tasks]]
 name = "tempo/mpp-server-charge-pathusd-usdc"
-digest = "sha256:1f56149f90e2aeae4801307c34f345a04608475010ce8499c125f417aec5f813"
+digest = "sha256:d0d8b0b0389d1f605414fbd687016c90570e87c47262f9be5454c1e1448409a0"
 
 [[tasks]]
 name = "tempo/mpp-server-custom-payment-method"
-digest = "sha256:351f8064f3c7c2460344a6771703196ca90f556c26acea5e9529ee150bb31630"
+digest = "sha256:0777aa1cbe1183c32b69b1877da9c1dc140a946a5fbbad93f377a6c78365e192"
 
 [[tasks]]
 name = "tempo/mpp-server-discovery-endpoint"
-digest = "sha256:bc9f9395985a43c8887084eda39a6a39b175184e143308265c4785fae953f954"
+digest = "sha256:19be6f01af5af5b2e5020080e5d4b7375148f9a9472640b31c00c80f030f5288"
 
 [[tasks]]
 name = "tempo/mpp-server-hono-charge-pathusd"
-digest = "sha256:6b4c6293c2f2d4030da01d6df6afc1de165c7b0f8d5001dc1ea20d958a06f001"
+digest = "sha256:7bec676424c54b3ccfccf7f68e731e1dcadb1210019e8cdd760aa5fd2687a45d"
 
 [[tasks]]
 name = "tempo/mpp-server-mcp-pathusd"
-digest = "sha256:0ef2cfc465e5ce8483eb779f3b1f6ab609765f5ff9fb00e28540becbd36bb1b1"
+digest = "sha256:81aacff80f52244ed16a5486f3b3dbba13bd11d08bd2981de1339557499367e8"
 
 [[tasks]]
 name = "tempo/mpp-server-x402-mpp-charges"
-digest = "sha256:f090709e5edaf5e5fccd82a141edfbe7deae83de569fd1cdaec10ffb0c796766"
+digest = "sha256:6b477cdbd8bf22564ef0551e8f152e81c5f765b8769717df2c2e11f6894a67ef"
 
