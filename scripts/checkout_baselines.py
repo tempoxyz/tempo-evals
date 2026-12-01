@@ -10,8 +10,8 @@ A task without a passing trial borrows from its family (the same variant on
 other rails, such as mismatch): each peer's baseline is scaled by the median
 ratio between the two rails over the families both have measured (those
 sharing a tag with the task's family when there are any), and the
-task takes the median. A task with no such peer is left out. Assisted tasks
-(<task>-assisted) get no baseline of their own: sync gives each its source
+task takes the median. A task with no such peer is left out. Payment-tools tasks
+(<task>-tools) get no baseline of their own: sync gives each its source
 task's.
 Run npm run sync afterwards.
 """
@@ -29,7 +29,7 @@ BASELINES = ROOT / "shared/checkout/baselines.json"
 TASKS = ROOT / "tasks/checkout-v2"
 # A typical passing trial is this many baselines of work.
 TYPICAL_OVER_BASELINE = 2
-ASSISTED_SUFFIX = "-assisted"
+PAYMENT_TOOLS_SUFFIX = "-tools"
 FIELDS = {
     "turns": "model_turns",
     "time": "trajectory_duration_sec",
@@ -49,7 +49,7 @@ def baselines(job_dirs: list[Path]) -> dict[str, dict[str, float]]:
                 continue
             result = json.loads((trial.parent / "result.json").read_text())
             task = result["task_name"].split("/", 1)[-1]
-            if task.endswith(ASSISTED_SUFFIX):
+            if task.endswith(PAYMENT_TOOLS_SUFFIX):
                 continue
             entry = values.setdefault(task, {name: [] for name in FIELDS})
             for name, field in FIELDS.items():
@@ -71,7 +71,7 @@ def task_shapes() -> dict[str, tuple[str, frozenset[str]]]:
     tags: dict[str, dict[str, set[str]]] = {}
     for path in TASKS.glob("*/task.toml"):
         metadata = tomllib.loads(path.read_text())["metadata"]
-        if "assisted_from" in metadata:
+        if "variant_of" in metadata:
             continue
         rail = tags.setdefault(metadata["source_task"], {})
         rail[path.parent.name] = set(metadata["tags"])
