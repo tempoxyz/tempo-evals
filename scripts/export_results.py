@@ -538,6 +538,9 @@ def checkout_task_source(task_name: str, task_path: str = "") -> tuple[JsonObjec
         candidates.append((root / "tasks" / renamed, renamed))
     for directory, name in candidates:
         metadata = read_task_metadata(root, directory, name)
+        if metadata is not None and name != task_name:
+            # Report the name the trial ran under, as its snapshot would.
+            metadata = {**metadata, "scenario_id": task_name}
         if metadata is not None:
             # The name check keeps a missing snapshot from becoming another task.
             return metadata, "working_copy_fallback" if task_path else "working_copy"

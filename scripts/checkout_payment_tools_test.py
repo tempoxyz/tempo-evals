@@ -160,9 +160,8 @@ class CheckoutPaymentToolsTest(unittest.TestCase):
             with self.subTest(task=old):
                 metadata, source = checkout_task_source(old, "jobs/gone/task")
                 self.assertEqual(source, "working_copy_fallback")
-                self.assertEqual(
-                    metadata, checkout_task_source(f"checkout-v2/{name}")[0]
-                )
+                renamed = checkout_task_source(f"checkout-v2/{name}")[0]
+                self.assertEqual(metadata, {**renamed, "scenario_id": old})
 
     def test_export_keeps_payment_tools_results_apart(self) -> None:
         for name, family, payment_tools in (
