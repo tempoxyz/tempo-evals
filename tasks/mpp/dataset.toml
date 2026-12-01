@@ -11,37 +11,37 @@ name = "Tempo Labs"
 
 [[tasks]]
 name = "tempo/mpp-client-access-keys"
-digest = "sha256:b864b853d00fd5bf3c71a458a82f7146908240ea4a398d71b70b5f5656a7bd4b"
+digest = "sha256:9e4d80eae593d4493fb66a80220b92957b1d2f4a8f1a3de8166aadbc6fc67b85"
 
 [[tasks]]
 name = "tempo/mpp-server-charge-and-session"
-digest = "sha256:bd67aa0cdacd62a2ae7d46943b688376aadb75ec16f891136c27a00daf355509"
+digest = "sha256:fa6ce4b34a9446336cc0262b51cd215867c5357dfe53266a4629fbedcc63507e"
 
 [[tasks]]
 name = "tempo/mpp-server-charge-pathusd"
-digest = "sha256:0a0de14a1063b2c2565485810ebad3c44158d17eb4b1507831e2e16e349586aa"
+digest = "sha256:b968afe41bca2830203bd99b17c4db3b827ed1ef9d378b04d8eec193d4e53c68"
 
 [[tasks]]
 name = "tempo/mpp-server-charge-pathusd-usdc"
-digest = "sha256:d0d8b0b0389d1f605414fbd687016c90570e87c47262f9be5454c1e1448409a0"
+digest = "sha256:79a37078a7875c57fcc82c19a523dd5642742d3b6558f3e61a5e7ad503eba5f2"
 
 [[tasks]]
 name = "tempo/mpp-server-custom-payment-method"
-digest = "sha256:0777aa1cbe1183c32b69b1877da9c1dc140a946a5fbbad93f377a6c78365e192"
+digest = "sha256:f75673a93c257ca939a622f58d223eace5bb08e10e3995a7c82e3d05f59ac90f"
 
 [[tasks]]
 name = "tempo/mpp-server-discovery-endpoint"
-digest = "sha256:19be6f01af5af5b2e5020080e5d4b7375148f9a9472640b31c00c80f030f5288"
+digest = "sha256:cc5e3d9740a7400c176bad5a1aca1faf7c37a9d94894ae8fb0c1d615cf2e4ccb"
 
 [[tasks]]
 name = "tempo/mpp-server-hono-charge-pathusd"
-digest = "sha256:7bec676424c54b3ccfccf7f68e731e1dcadb1210019e8cdd760aa5fd2687a45d"
+digest = "sha256:7d5943e6bc81e5910ee005a4562b503f2df02665d0c3c76b7e184aa7263f4b37"
 
 [[tasks]]
 name = "tempo/mpp-server-mcp-pathusd"
-digest = "sha256:81aacff80f52244ed16a5486f3b3dbba13bd11d08bd2981de1339557499367e8"
+digest = "sha256:9e28b90c205f41312c9def8d26d569f1020b4ccc5e1d72d58c64b4ea20279b91"
 
 [[tasks]]
 name = "tempo/mpp-server-x402-mpp-charges"
-digest = "sha256:6b477cdbd8bf22564ef0551e8f152e81c5f765b8769717df2c2e11f6894a67ef"
+digest = "sha256:5418b64c353a36a0ccb6ff3b364f82c9e8f245cc7e42b3bcca38d80196ee363c"
 
