@@ -10,6 +10,7 @@ from scripts import checkout_baselines, sync_shared
 from scripts.export_results import (
     checkout_family,
     checkout_payment_tools,
+    checkout_task_source,
     summarize_checkout_families,
 )
 
@@ -152,6 +153,16 @@ class CheckoutPaymentToolsTest(unittest.TestCase):
                     self.assertEqual(json.loads(target.read_text()), baselines[source])
                 else:
                     self.assertFalse(target.exists())
+
+    def test_saved_assisted_trials_read_the_renamed_task(self) -> None:
+        for name in sync_shared.payment_tools_tasks():
+            old = f"checkout-v2/{name.removesuffix('-tools')}-assisted"
+            with self.subTest(task=old):
+                metadata, source = checkout_task_source(old, "jobs/gone/task")
+                self.assertEqual(source, "working_copy_fallback")
+                self.assertEqual(
+                    metadata, checkout_task_source(f"checkout-v2/{name}")[0]
+                )
 
     def test_export_keeps_payment_tools_results_apart(self) -> None:
         for name, family, payment_tools in (

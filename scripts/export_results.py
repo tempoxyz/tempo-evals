@@ -531,8 +531,13 @@ def checkout_task_source(task_name: str, task_path: str = "") -> tuple[JsonObjec
         # A staged snapshot that exists but is another task is never replaced.
         if (staged / "task.toml").exists():
             return {}, ""
-    for directory in authored:
-        metadata = read_task_metadata(root, directory, task_name)
+    candidates = [(directory, task_name) for directory in authored]
+    if task_name.endswith("-assisted"):
+        # Saved trials of the retired -assisted names read the renamed task.
+        renamed = task_name.removesuffix("-assisted") + "-tools"
+        candidates.append((root / "tasks" / renamed, renamed))
+    for directory, name in candidates:
+        metadata = read_task_metadata(root, directory, name)
         if metadata is not None:
             # The name check keeps a missing snapshot from becoming another task.
             return metadata, "working_copy_fallback" if task_path else "working_copy"
