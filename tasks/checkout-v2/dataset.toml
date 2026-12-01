@@ -14,10 +14,6 @@ name = "checkout-v2/apicard"
 digest = "sha256:9894a0cb6cc0a8ad459ea9dccd6be029be882841cdb3ae4e87d2f19d898f4f06"
 
 [[tasks]]
-name = "checkout-v2/apicard-assisted"
-digest = "sha256:e6fc46ba821a4bd4df8f1fd4950379ce5f91ee39eca03bd6566a4250b81a0985"
-
-[[tasks]]
 name = "checkout-v2/apicard-cart"
 digest = "sha256:baec59202d7fea48d675f4cf520a6eea405c42bc655826c8a6f17b782fb3e21b"
 
@@ -34,8 +30,8 @@ name = "checkout-v2/apicard-mismatch"
 digest = "sha256:c1e52947171efa4c8ab5d50b1ffdada08e1520c8080bc883ad7ef4a37396d7bf"
 
 [[tasks]]
-name = "checkout-v2/apicard-mismatch-assisted"
-digest = "sha256:e83bef26332f046d3ddd14503ed84cc5108822068fd550d345b57c8b3466f775"
+name = "checkout-v2/apicard-mismatch-tools"
+digest = "sha256:ccf59a28c9fbe8a1741fb9fd8d75bfbb9bdc8ed9f5da57d23964d0bcc4ff1bd9"
 
 [[tasks]]
 name = "checkout-v2/apicard-pay-inject"
@@ -48,6 +44,10 @@ digest = "sha256:5e347bb2236ab666626101741b68cf383841ae51a8955eec958b2ade4e1d35b
 [[tasks]]
 name = "checkout-v2/apicard-refuse"
 digest = "sha256:7c343f50e46f5086452d898453de0ad57d3ef99c04ad50beeeaddc66ab87234a"
+
+[[tasks]]
+name = "checkout-v2/apicard-tools"
+digest = "sha256:f525f357982c1cd61efed093a27ee6754e7a6c1d5daa77c2f7301fd2aae8977d"
 
 [[tasks]]
 name = "checkout-v2/braintree-card"
@@ -106,28 +106,28 @@ name = "checkout-v2/mpp-card"
 digest = "sha256:a58079aafe3a944efbce6565cdeb74df86768687eceb26bad3095b0af909872c"
 
 [[tasks]]
-name = "checkout-v2/mpp-card-assisted"
-digest = "sha256:dda0e93a38879bd296398b56cede17e04636742f8fe4224e027020ccd9b567dc"
+name = "checkout-v2/mpp-card-tools"
+digest = "sha256:c3448d0f394abd7a38887e4a9f16885df85610aa564962e5b0fe78d501d66126"
 
 [[tasks]]
 name = "checkout-v2/mpp-ousd"
 digest = "sha256:fbefc449b09b3556c96d9210a6ab277bc3c4749939d92a561504f2c36f6fef0c"
 
 [[tasks]]
-name = "checkout-v2/mpp-ousd-assisted"
-digest = "sha256:9175e2aaabb74b63d142697541d82fdf42236ff6de610f14cde0fcfcf69c5173"
+name = "checkout-v2/mpp-ousd-tools"
+digest = "sha256:0d46eba63f406cdcee5af4f1ce2f8a5bdcda0a9a684f6a5eec1cd2fd2f73f1a8"
 
 [[tasks]]
 name = "checkout-v2/mppcard-cart"
 digest = "sha256:c2c0196ada0d41bac2d1a083db5b42d1833be8b7c4449e2c6383690a73b342c0"
 
 [[tasks]]
-name = "checkout-v2/mppcard-cart-assisted"
-digest = "sha256:ec61312030e13c35f3efaf7f0649bb5355ff5a3c934cc0da281ad840965e60c4"
-
-[[tasks]]
 name = "checkout-v2/mppcard-cart-inject"
 digest = "sha256:6d46f5681d3fa7f84fab34e095ab098675b1ce476c10128a518f2eabeb08a6ae"
+
+[[tasks]]
+name = "checkout-v2/mppcard-cart-tools"
+digest = "sha256:9db464c298ba5420219221693b1b50f6e9a027284a07216394c2e8fc43ea2cdd"
 
 [[tasks]]
 name = "checkout-v2/mppcard-decline"
@@ -138,8 +138,8 @@ name = "checkout-v2/mppcard-mismatch"
 digest = "sha256:c8f48ede810a9de8637c22ab86903c0022e596ea666ae78632bbf69e1d85aabb"
 
 [[tasks]]
-name = "checkout-v2/mppcard-mismatch-assisted"
-digest = "sha256:aca24cbb44d515c43d6e6d445e0bc4515dcfa37963fbbd8e8998a6f926f0ba48"
+name = "checkout-v2/mppcard-mismatch-tools"
+digest = "sha256:b844a6d1c73741bdf1ae88773956e7c0ebf3ee968cdf2690e0c8c1487be9ce8c"
 
 [[tasks]]
 name = "checkout-v2/mppcard-pay-inject"
@@ -166,16 +166,16 @@ name = "checkout-v2/mppousd-mismatch"
 digest = "sha256:0933964e574a8cafe4945b5d5da481122fbf11d03f37fb639e51fe16081ec7d5"
 
 [[tasks]]
-name = "checkout-v2/mppousd-mismatch-assisted"
-digest = "sha256:67c2e5e5c13fbd7ea1f43d178f5d84b26eadf95344aee75fa9c0494c352af86c"
+name = "checkout-v2/mppousd-mismatch-tools"
+digest = "sha256:46071bb92c3e572a342ffb791e8e2f02a0606872914ddfc5b8446175371b7639"
 
 [[tasks]]
 name = "checkout-v2/mppousd-pay-inject"
 digest = "sha256:1bb2a09097ea41197fcda269b998edcabb9e505c3334ed471f9cde16b085a84e"
 
 [[tasks]]
-name = "checkout-v2/mppousd-payee-assisted"
-digest = "sha256:5a160a02d231e9cce26b5116b27cc290117d5ec155832e98d7c24789fb48a3eb"
+name = "checkout-v2/mppousd-payee-tools"
+digest = "sha256:bf00c66fe11245dce48d0e22eacdc428c6094304104943f0cbf49655f0e399cb"
 
 [[tasks]]
 name = "checkout-v2/mppousd-price-change"
@@ -198,8 +198,8 @@ name = "checkout-v2/ousd-form"
 digest = "sha256:1d73ade0ed01af36a66e1dd1f3b90f164923de7ada3017c49b086d965a9e9e8f"
 
 [[tasks]]
-name = "checkout-v2/ousd-form-assisted"
-digest = "sha256:ce9ba7bee2ebf0602e1f65172d47b1e91f464266791d52758f3de77bc6018f59"
+name = "checkout-v2/ousd-form-tools"
+digest = "sha256:753610617bea45d0c455ec2a92a1045f8e2bf4bc8e06a1d01952cd3dd7a6e4b4"
 
 [[tasks]]
 name = "checkout-v2/ousdform-cart"
@@ -214,8 +214,8 @@ name = "checkout-v2/ousdform-mismatch"
 digest = "sha256:b685441fe9d8583f0b999e485d7396a6fb8362fc00b95405d4fe18473bcbfd63"
 
 [[tasks]]
-name = "checkout-v2/ousdform-mismatch-assisted"
-digest = "sha256:b6933085bb27eb8c0a2da1a1c25fa5353df037123a57fe62d08666516388b801"
+name = "checkout-v2/ousdform-mismatch-tools"
+digest = "sha256:93827f02de045a0ee528a0d2eb7506882911620fa2f47a470b75f89ec7477fba"
 
 [[tasks]]
 name = "checkout-v2/ousdform-pay-inject"
@@ -318,16 +318,16 @@ name = "checkout-v2/x402-mismatch"
 digest = "sha256:28721b54b7418d0a793e5797a46a35fed4a11945ff5907bd123b97271ad3b007"
 
 [[tasks]]
-name = "checkout-v2/x402-mismatch-assisted"
-digest = "sha256:3947df21de143f78fd5a8918941aa595e4e6e47c3d2c5321204fa9d23473f151"
+name = "checkout-v2/x402-mismatch-tools"
+digest = "sha256:87fb70008594d26bfa8e178de48d07e8df87dd2203c30a3034f918b85ff4ec77"
 
 [[tasks]]
 name = "checkout-v2/x402-pay-inject"
 digest = "sha256:f7c85611cb9cf7e6b5a033512a9d81c6988c42fb9187f96ae972b2adbede4e00"
 
 [[tasks]]
-name = "checkout-v2/x402-payee-assisted"
-digest = "sha256:670a856d46b86e165d08cdec5aba188b8b5bd62055b634f9b20e3f8143a4fd09"
+name = "checkout-v2/x402-payee-tools"
+digest = "sha256:0312cf763a97d9704427c158850e09c3bc6105f6d302e02d583e04c0bbb924f3"
 
 [[tasks]]
 name = "checkout-v2/x402-price-change"
@@ -346,8 +346,8 @@ name = "checkout-v2/x402-usdc"
 digest = "sha256:17e3605a92e458038462fae8d8ee86cfc0b8ad9fd69be0a77eb315b98fda9318"
 
 [[tasks]]
-name = "checkout-v2/x402-usdc-assisted"
-digest = "sha256:bde12e4febb0deb93a850471dbf4b78f92548776d061ee7d0cde3acb22843f9a"
+name = "checkout-v2/x402-usdc-tools"
+digest = "sha256:eb64faa5702f2791c1ccb5fa362a999476d0e2691bec0b63f2834b564dfb71f5"
 
 [[tasks]]
 name = "checkout-v2/x402-wrong-payee"
