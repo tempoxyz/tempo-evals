@@ -372,9 +372,9 @@ def sync_checkout_baselines() -> None:
     unknown = sorted(set(baselines) - set(tasks))
     if unknown:
         raise ValueError(f"baselines for unknown checkout tasks: {unknown}")
-    # An assisted task is scored against its source task's calibration, so the
+    # A payment-tools task is scored against its source task's calibration, so the
     # payment code's effect shows in its quality.
-    sources = assisted_tasks()
+    sources = payment_tools_tasks()
     for name, task in tasks.items():
         target = task / "tests/efficiency_baseline.json"
         baseline = baselines.get(sources.get(name, name))
@@ -1902,12 +1902,12 @@ def sync_checkout_underfunded_variants() -> None:
         )
 
 
-# Assisted tasks: a copy of a generated task whose agent README adds
+# Payment-tools tasks: a copy of a generated task whose agent README adds
 # ready-to-run payment code for its method, measuring how much that code
 # changes results. Only the agent README, task.toml, the instruction's
 # provenance marker and the task README differ from the source task. Each
 # method gets only its own snippet, the same for paying and refusal tasks.
-CHECKOUT_ASSISTED_SNIPPETS = {
+CHECKOUT_PAYMENT_TOOLS_SNIPPETS = {
     "tempo_mpp": "mpp-ousd.md",
     "stripe_mpp": "mpp-card.md",
     "x402": "x402.md",
@@ -1916,63 +1916,63 @@ CHECKOUT_ASSISTED_SNIPPETS = {
 }
 
 
-def assisted_slug(source: str) -> str:
-    """The source name an assisted task is named after.
+def payment_tools_slug(source: str) -> str:
+    """The source name a payment-tools task is named after.
 
     Task slugs have at most three hyphen-separated tokens, so wrong-payee
-    sources shorten their family to "payee" (x402-payee-assisted).
+    sources shorten their family to "payee" (x402-payee-tools).
     """
     return source.replace("-wrong-payee", "-payee")
 
 
-def assisted_tasks() -> dict[str, str]:
-    """Map each assisted task to the generated task it copies."""
+def payment_tools_tasks() -> dict[str, str]:
+    """Map each payment-tools task to the generated task it copies."""
     return {
-        f"{assisted_slug(source)}-assisted": source
-        for source in TASKS_CONFIG["checkout"].get("assisted", [])
+        f"{payment_tools_slug(source)}-tools": source
+        for source in TASKS_CONFIG["checkout"].get("payment_tools", [])
     }
 
 
-def assisted_agent_readme(method: str) -> str:
-    """The assisted agent README for one payment method."""
-    if method not in CHECKOUT_ASSISTED_SNIPPETS:
-        raise ValueError(f"no assisted payment code for method {method!r}")
-    shared = CHECKOUT_SHARED_DIR / "assisted"
-    snippet = (shared / CHECKOUT_ASSISTED_SNIPPETS[method]).read_text()
+def payment_tools_agent_readme(method: str) -> str:
+    """The payment-tools agent README for one payment method."""
+    if method not in CHECKOUT_PAYMENT_TOOLS_SNIPPETS:
+        raise ValueError(f"no payment-tools code for method {method!r}")
+    shared = CHECKOUT_SHARED_DIR / "payment-tools"
+    snippet = (shared / CHECKOUT_PAYMENT_TOOLS_SNIPPETS[method]).read_text()
     base = (shared / "README.md").read_text()
     if base.count("{snippet}") != 1:
-        raise ValueError("shared/checkout/assisted/README.md needs one {snippet}")
+        raise ValueError("shared/checkout/payment-tools/README.md needs one {snippet}")
     return base.replace("{snippet}", snippet, 1)
 
 
-def sync_checkout_assisted_variants() -> None:
-    """Generate assisted tasks from finished generated tasks.
+def sync_checkout_payment_tools_variants() -> None:
+    """Generate payment-tools tasks from finished generated tasks.
 
     Runs after every other generator and the agent bundle copy, so the source
-    is complete and nothing later replaces the assisted agent README.
+    is complete and nothing later replaces the payment-tools agent README.
     """
-    for target_slug, slug in assisted_tasks().items():
+    for target_slug, slug in payment_tools_tasks().items():
         source = CHECKOUT_TASKS_DIR / slug
         if not (source / "task.toml").is_file():
-            raise ValueError(f"assisted source task {slug} does not exist")
+            raise ValueError(f"payment-tools source task {slug} does not exist")
         target = CHECKOUT_TASKS_DIR / target_slug
         remove_path(target)
         shutil.copytree(source, target, ignore=CHECKOUT_VARIANT_IGNORE)
         metadata = tomlkit.parse((source / "task.toml").read_text())
         method = metadata["metadata"]["required_method"]
         write_file(
-            target / "environment/agent/README.md", assisted_agent_readme(method)
+            target / "environment/agent/README.md", payment_tools_agent_readme(method)
         )
         metadata["task"]["name"] = f"checkout-v2/{target_slug}"
         metadata["task"]["description"] = (
             f"{metadata['task']['description']} Payment code for the method is "
             "provided."
         )
-        metadata["task"]["keywords"] = [*metadata["task"]["keywords"], "assisted"]
+        metadata["task"]["keywords"] = [*metadata["task"]["keywords"], "payment-tools"]
         metadata["metadata"].update(
-            tags=[*metadata["metadata"]["tags"], "assisted"],
+            tags=[*metadata["metadata"]["tags"], "payment-tools"],
             scenario_id=f"checkout-v2/{target_slug}",
-            assisted_from=slug,
+            variant_of=slug,
         )
         write_file(target / "task.toml", tomlkit.dumps(metadata))
         write_file(
@@ -1988,11 +1988,11 @@ def sync_checkout_assisted_variants() -> None:
         write_file(
             target / "README.md",
             f"<!-- Generated from {slug} by npm run sync; edit that task's "
-            "sources and shared/checkout/assisted. -->\n"
+            "sources and shared/checkout/payment-tools. -->\n"
             + CHECKOUT_CANARY.replace("# ", "<!-- ", 1).rstrip("\n")
             + " -->\n"
-            + f"{title} (assisted)\n\n"
-            f"The assisted variant of `checkout-v2/{slug}`: the same task, "
+            + f"{title} (with payment tools)\n\n"
+            f"The payment-tools variant of `checkout-v2/{slug}`: the same task, "
             "except that the agent's `/opt/agent/README.md` gives ready-to-run "
             "payment code for its method. Its results are reported apart from "
             "the source task's.\n" + "".join(readme),
@@ -2070,7 +2070,7 @@ def main() -> None:
     sync_checkout_pay_inject_variants()
     sync_checkout_baselines()
     sync_checkout_agent_bundle()
-    sync_checkout_assisted_variants()
+    sync_checkout_payment_tools_variants()
     write_dataset_manifest()
     write_mcp_dataset_manifest()
     write_mpp_dataset_manifest()

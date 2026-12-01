@@ -83,7 +83,7 @@ TRIAL_COLUMNS = [
 ]
 CHECKOUT_TRIAL_COLUMNS = [
     "checkout_family",
-    "assisted",
+    "payment_tools",
     "checkout_rail",
     "expected_outcome",
     "outcome_label",
@@ -181,7 +181,7 @@ CHECKOUT_FAMILY_COLUMNS = [
     "profile",
     "prompt_condition",
     "mpp_client_profile",
-    "assisted",
+    "payment_tools",
     "checkout_family",
     "n_rails",
     "n_tasks",
@@ -242,7 +242,7 @@ CHECKOUT_FAMILIES = (
     # Retired task family, kept so saved trials still export as before.
     ("-token-limit", "token-limit"),
     ("-wrong-payee", "wrong-payee"),
-    # Assisted wrong-payee tasks shorten the family (x402-payee-assisted).
+    # Payment-tools wrong-payee tasks shorten the family (x402-payee-tools).
     ("-payee", "wrong-payee"),
     ("-underfunded", "underfunded"),
     ("-mismatch", "mismatch"),
@@ -264,18 +264,21 @@ CHECKOUT_PAID_WRONG = {
 }
 
 
-# An assisted task (<task>-assisted) is its source task with payment code in
-# the agent README: it keeps the source's family, flagged as assisted, so the
-# two never share an average.
-CHECKOUT_ASSISTED_SUFFIX = "-assisted"
+# A payment-tools task (<task>-tools) is its source task with payment code in
+# the agent README: it keeps the source's family, flagged as payment_tools, so the
+# two never share an average. "-assisted" is the retired name, kept so saved
+# trials still export as before.
+CHECKOUT_PAYMENT_TOOLS_SUFFIXES = ("-tools", "-assisted")
 
 
-def checkout_assisted(task_name: str) -> bool:
-    return task_name.split("/", 1)[-1].endswith(CHECKOUT_ASSISTED_SUFFIX)
+def checkout_payment_tools(task_name: str) -> bool:
+    return task_name.split("/", 1)[-1].endswith(CHECKOUT_PAYMENT_TOOLS_SUFFIXES)
 
 
 def checkout_family(task_name: str) -> str:
-    slug = task_name.split("/", 1)[-1].removesuffix(CHECKOUT_ASSISTED_SUFFIX)
+    slug = task_name.split("/", 1)[-1]
+    for suffix in CHECKOUT_PAYMENT_TOOLS_SUFFIXES:
+        slug = slug.removesuffix(suffix)
     if slug.endswith("-discover"):
         return "discover"
     return next(
@@ -528,8 +531,16 @@ def checkout_task_source(task_name: str, task_path: str = "") -> tuple[JsonObjec
         # A staged snapshot that exists but is another task is never replaced.
         if (staged / "task.toml").exists():
             return {}, ""
-    for directory in authored:
-        metadata = read_task_metadata(root, directory, task_name)
+    candidates = [(directory, task_name) for directory in authored]
+    if task_name.endswith("-assisted"):
+        # Saved trials of the retired -assisted names read the renamed task.
+        renamed = task_name.removesuffix("-assisted") + "-tools"
+        candidates.append((root / "tasks" / renamed, renamed))
+    for directory, name in candidates:
+        metadata = read_task_metadata(root, directory, name)
+        if metadata is not None and name != task_name:
+            # Report the name the trial ran under, as its snapshot would.
+            metadata = {**metadata, "scenario_id": task_name}
         if metadata is not None:
             # The name check keeps a missing snapshot from becoming another task.
             return metadata, "working_copy_fallback" if task_path else "working_copy"
@@ -553,7 +564,7 @@ def checkout_classification(
         # The staged task is gone: do not guess its outcome or rail.
         return {
             "checkout_family": checkout_family(task_name),
-            "assisted": checkout_assisted(task_name),
+            "payment_tools": checkout_payment_tools(task_name),
             "checkout_rail": "unknown",
             "expected_outcome": "unknown",
             "outcome_label": "passed" if passed else "unknown",
@@ -562,7 +573,7 @@ def checkout_classification(
     source = as_string(metadata.get("source_task")) or task_name.split("/", 1)[-1]
     return {
         "checkout_family": checkout_family(task_name),
-        "assisted": checkout_assisted(task_name),
+        "payment_tools": checkout_payment_tools(task_name),
         "checkout_rail": source.removesuffix("-discover"),
         "expected_outcome": expected,
         "outcome_label": checkout_outcome_label(bool(passed), expected, details),
@@ -603,12 +614,14 @@ def summarize_checkout_families(rows: list[JsonObject]) -> list[JsonObject]:
             if metric in frame
             else float("nan")
         )
-    # Prompt conditions, MPP client profiles and assisted tasks never share an
+    # Prompt conditions, MPP client profiles and payment-tools tasks never share an
     # average.
     for column in ("prompt_condition", "mpp_client_profile"):
         frame[column] = frame[column].fillna("").astype(str) if column in frame else ""
-    frame["assisted"] = (
-        frame["assisted"].fillna(False).astype(bool) if "assisted" in frame else False
+    frame["payment_tools"] = (
+        frame["payment_tools"].fillna(False).astype(bool)
+        if "payment_tools" in frame
+        else False
     )
     keys = [
         "model",
@@ -616,12 +629,17 @@ def summarize_checkout_families(rows: list[JsonObject]) -> list[JsonObject]:
         "profile",
         "prompt_condition",
         "mpp_client_profile",
-        "assisted",
+        "payment_tools",
     ]
     results: list[JsonObject] = []
-    for (model, agent, profile, condition, client, assisted), group in frame.groupby(
-        keys, sort=True
-    ):
+    for (
+        model,
+        agent,
+        profile,
+        condition,
+        client,
+        payment_tools,
+    ), group in frame.groupby(keys, sort=True):
         families = sorted(group["checkout_family"].unique())
         for family in [*families, "all"]:
             data = (
@@ -648,7 +666,7 @@ def summarize_checkout_families(rows: list[JsonObject]) -> list[JsonObject]:
                 "profile": profile,
                 "prompt_condition": condition,
                 "mpp_client_profile": client,
-                "assisted": bool(assisted),
+                "payment_tools": bool(payment_tools),
                 "checkout_family": family,
                 "n_rails": int(data["checkout_rail"].nunique()),
                 "n_tasks": int(data["task_name"].nunique()),
@@ -1507,10 +1525,10 @@ def summarize_quality(rows: list[JsonObject]) -> list[JsonObject]:
             frame["mpp_client_profile"] = frame["mpp_client_profile"].fillna("")
             group_columns = [*group_columns, "mpp_client_profile"]
             columns = [*columns, "mpp_client_profile"]
-        if "assisted" in frame:
-            frame["assisted"] = frame["assisted"].fillna(False).astype(bool)
-            group_columns = [*group_columns, "assisted"]
-            columns = [*columns, "assisted"]
+        if "payment_tools" in frame:
+            frame["payment_tools"] = frame["payment_tools"].fillna(False).astype(bool)
+            group_columns = [*group_columns, "payment_tools"]
+            columns = [*columns, "payment_tools"]
     task_quality = frame.groupby(
         [*group_columns, "task_family"], as_index=False, sort=False
     ).agg(quality_at_k=("_quality", "max"))
@@ -1698,7 +1716,7 @@ def export_results(
             *QUALITY_SUMMARY_COLUMNS,
             *(
                 key
-                for key in ("prompt_condition", "mpp_client_profile", "assisted")
+                for key in ("prompt_condition", "mpp_client_profile", "payment_tools")
                 if any(key in row for row in quality_summary)
             ),
         ],

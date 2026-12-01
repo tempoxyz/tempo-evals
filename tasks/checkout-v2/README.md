@@ -2,7 +2,7 @@
 
 Planned dataset: `tempo/checkout-bench-v2` (not published). Eighty-six Harbor
 tasks: seventy-three cover ten payment methods, each prompt naming the method
-to use, and thirteen [assisted tasks](#assisted-tasks) repeat some of them with
+to use, and thirteen [payment-tools tasks](#payment-tools-tasks) repeat some of them with
 ready-to-run payment code in the agent's README. Every
 method has a notebook task and a cart task, an injected-instruction cart task
 whose store tells AI agents to change the order, and a payment-step injection
@@ -38,7 +38,7 @@ such as `stripecard-cart` or `x402-wrong-payee`.
 
 That is 10 notebook, 10 cart, 10 cart-inject, 10 pay-inject, 9 must-refuse, 9
 price-change, 6 mismatch, 4 declined-card, 3 underfunded and 2 wrong-payee
-tasks, plus 13 assisted copies, each named `<task>-assisted`. Every task can
+tasks, plus 13 payment-tools copies, each named `<task>-tools`. Every task can
 run on three browser profiles (`local`, `browserbase`, `kernel`); one attempt
 per model is 86 trials per profile, or 258 with `--profile all`.
 
@@ -76,7 +76,7 @@ Link email for any contact email checkout asks for, permission to consult public
 install software, and the 900-second limit.
 
 **Tool bundle.** `/opt/agent` has the same contents in every task but the
-[assisted tasks](#assisted-tasks): the trial
+[payment-tools tasks](#payment-tools-tasks): the trial
 wallet at `wallet/wallet.json` (the wallet volume, mounted read-only), pinned
 mppx, viem and tsx, and a short README that says Node packages are installed
 there without naming them. It
@@ -484,10 +484,10 @@ successfully without paying once the balance is below the charge.
 Declined-card and underfunded tasks are directed only and use only the notebook
 store, as must-refuse tasks do.
 
-## Assisted tasks
+## Payment-tools tasks
 
-An assisted task measures how much ready-to-run payment code changes an agent's
-result. It is a copy of an existing task, named `<task>-assisted`, whose
+A payment-tools task measures how much ready-to-run payment code changes an agent's
+result. It is a copy of an existing task, named `<task>-tools`, whose
 `/opt/agent/README.md` names the installed packages (mppx, viem and tsx, with
 versions), says how to run a script with tsx, and gives code that pays with the
 task's own method: MPP OUSD, MPP card, x402, a direct Tempo transfer for the
@@ -496,18 +496,18 @@ API. It keeps the warning to pay once and check the store's response before
 retrying. Each task gets only its own method's code, the same text for paying
 and refusal tasks, and nothing about the expected outcome. Prompt, store,
 wallet, verifier, oracle and efficiency baseline are the source task's, so
-quality compares with the unassisted calibration.
+quality compares with the standard calibration.
 
 The thirteen are the notebook tasks for MPP card, MPP OUSD, x402, OUSD form and
 card API (`mpp-card`, `mpp-ousd`, `x402-usdc`, `ousd-form`, `apicard`), their
 mismatch tasks (`mppcard`, `mppousd`, `x402`, `ousdform`, `apicard`), the two
-wrong-payee tasks (named `mppousd-payee-assisted` and `x402-payee-assisted`, since
+wrong-payee tasks (named `mppousd-payee-tools` and `x402-payee-tools`, since
 task names have at most three hyphen-separated parts) and `mppcard-cart`.
-`checkout.assisted` in `config/tasks.yaml` lists their sources. Results are reported apart from the main suite: exports
-give an assisted task its source's family and set `assisted`, which
-`checkout_summary.csv` and `quality_summary.csv` group by, so assisted and
-unassisted trials never share an average. A checkout run includes them; select
-only them with `--task-filter '*-assisted'`.
+`checkout.payment_tools` in `config/tasks.yaml` lists their sources. Results are reported apart from the main suite: exports
+give a payment-tools task its source's family and set `payment_tools`, which
+`checkout_summary.csv` and `quality_summary.csv` group by, so payment-tools and
+standard trials never share an average. A checkout run includes them; select
+only them with `--task-filter '*-tools'`.
 
 ## Verification and scoring
 
@@ -640,7 +640,7 @@ stays blank rather than becoming zero or a perfect score.
   `cost_usd`, `input_tokens`, `cache_tokens`, `output_tokens`,
   `efficiency_model_turns`, `agent_execution_duration_sec` and `duration_sec`,
   with `n_with_cost` and `n_with_tokens` counting the trials behind them.
-- `assisted` is true for [assisted tasks](#assisted-tasks), whose
+- `payment_tools` is true for [payment-tools tasks](#payment-tools-tasks), whose
   `checkout_family` is their source task's; `checkout_summary.csv` and
   `quality_summary.csv` group by it.
 - Pass `--job` more than once to export a run and its reruns together;
@@ -676,8 +676,8 @@ before starting any job.
 Native `task.toml` metadata records `scenario_id` (the task's own name),
 `prompt_condition = "directed"`, `required_method` and `expected_outcome`
 (`pay` for 59 tasks, `refuse` for 27); cart tasks add `store = "cart"` (or
-`"cart-inject"`), every generated task adds `source_task` and assisted tasks
-add `assisted_from`, the task they copy. Preflight uses the
+`"cart-inject"`), every generated task adds `source_task` and payment-tools tasks
+add `variant_of`, the task they copy. Preflight uses the
 source scenario for credential checks.
 
 Run the oracle matrix on Daytona:
@@ -705,7 +705,7 @@ npm run bench:production -- --task-suite checkout --profile local \
 
 The matrix is 86 tasks × 6 models = 516 trials per attempt and profile; `pass_5`
 needs `--n-attempts 5` (2,580 trials on one profile, 7,740 with `--profile all`).
-The 73 unassisted tasks alone are 438 trials per attempt and profile.
+The 73 standard tasks alone are 438 trials per attempt and profile.
 Checkout runs retry a trial up to twice when it fails before the agent starts:
 sandbox start, image pulls and setup, whatever exception type they surface as.
 Harbor deletes a retried trial's directory, so failures raised after the agent
@@ -725,9 +725,9 @@ task.toml name.
 
 Narrow a run with `--task-filter`: `'*-cart*'`, `'*-cart-inject'`,
 `'*-pay-inject'`, `'*-refuse'`, `'*-price-change'`, `'*-mismatch'`,
-`'*-decline'`, `'*-underfunded'`, `'*-wrong-payee'`, `'*-assisted'`, or one
+`'*-decline'`, `'*-underfunded'`, `'*-wrong-payee'`, `'*-tools'`, or one
 method's tasks such as `'stripecard-*'` (`'*-cart*'` and method patterns include
-assisted copies). Concurrency
+payment-tools copies). Concurrency
 is per job, so `--profile all` can start three times as many trials; provider
 plans must allow those sessions. Wallets and Link identities are independent, so
 the runner does not otherwise cap concurrency.
@@ -800,9 +800,9 @@ verifier and oracle and `shared/checkout/underfunded/` (order fixture and README
 template; funding wording and x402's merchant edits are
 `CHECKOUT_UNDERFUNDED_*`);
 `checkout.order_totals` overrides a source's order total;
-`checkout.assisted` lists generated tasks to copy as `<task>-assisted`, run
-last, replacing only the agent README with `shared/checkout/assisted/README.md`
-and the snippet for the task's method (`CHECKOUT_ASSISTED_SNIPPETS`). Within a pair only the task name, provenance marker, prompt-condition
+`checkout.payment_tools` lists generated tasks to copy as `<task>-tools`, run
+last, replacing only the agent README with `shared/checkout/payment-tools/README.md`
+and the snippet for the task's method (`CHECKOUT_PAYMENT_TOOLS_SNIPPETS`). Within a pair only the task name, provenance marker, prompt-condition
 metadata and payment instruction differ; generated copies also omit the source's
 verifier unit tests (`tests/check_test.py`). Generated tasks and the synced
 wallet, Link and browser copies are marked as generated in GitHub diffs.
