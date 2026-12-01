@@ -29,7 +29,8 @@ BASELINES = ROOT / "shared/checkout/baselines.json"
 TASKS = ROOT / "tasks/checkout-v2"
 # A typical passing trial is this many baselines of work.
 TYPICAL_OVER_BASELINE = 2
-PAYMENT_TOOLS_SUFFIX = "-tools"
+# "-assisted" is the retired name of payment-tools tasks.
+PAYMENT_TOOLS_SUFFIXES = ("-tools", "-assisted")
 FIELDS = {
     "turns": "model_turns",
     "time": "trajectory_duration_sec",
@@ -49,7 +50,7 @@ def baselines(job_dirs: list[Path]) -> dict[str, dict[str, float]]:
                 continue
             result = json.loads((trial.parent / "result.json").read_text())
             task = result["task_name"].split("/", 1)[-1]
-            if task.endswith(PAYMENT_TOOLS_SUFFIX):
+            if task.endswith(PAYMENT_TOOLS_SUFFIXES):
                 continue
             entry = values.setdefault(task, {name: [] for name in FIELDS})
             for name, field in FIELDS.items():

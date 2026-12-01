@@ -158,6 +158,9 @@ class CheckoutPaymentToolsTest(unittest.TestCase):
             ("checkout-v2/mpp-card", "notebook", False),
             ("checkout-v2/mpp-card-tools", "notebook", True),
             ("checkout-v2/mppcard-cart-tools", "cart", True),
+            # Saved trials keep the retired -assisted name.
+            ("checkout-v2/x402-mismatch-assisted", "mismatch", True),
+            ("checkout-v2/x402-payee-assisted", "wrong-payee", True),
             ("checkout-v2/x402-mismatch-tools", "mismatch", True),
             ("checkout-v2/x402-payee-tools", "wrong-payee", True),
             ("checkout-v2/x402-wrong-payee", "wrong-payee", False),

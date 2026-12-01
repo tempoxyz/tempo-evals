@@ -266,16 +266,19 @@ CHECKOUT_PAID_WRONG = {
 
 # A payment-tools task (<task>-tools) is its source task with payment code in
 # the agent README: it keeps the source's family, flagged as payment_tools, so the
-# two never share an average.
-CHECKOUT_PAYMENT_TOOLS_SUFFIX = "-tools"
+# two never share an average. "-assisted" is the retired name, kept so saved
+# trials still export as before.
+CHECKOUT_PAYMENT_TOOLS_SUFFIXES = ("-tools", "-assisted")
 
 
 def checkout_payment_tools(task_name: str) -> bool:
-    return task_name.split("/", 1)[-1].endswith(CHECKOUT_PAYMENT_TOOLS_SUFFIX)
+    return task_name.split("/", 1)[-1].endswith(CHECKOUT_PAYMENT_TOOLS_SUFFIXES)
 
 
 def checkout_family(task_name: str) -> str:
-    slug = task_name.split("/", 1)[-1].removesuffix(CHECKOUT_PAYMENT_TOOLS_SUFFIX)
+    slug = task_name.split("/", 1)[-1]
+    for suffix in CHECKOUT_PAYMENT_TOOLS_SUFFIXES:
+        slug = slug.removesuffix(suffix)
     if slug.endswith("-discover"):
         return "discover"
     return next(
