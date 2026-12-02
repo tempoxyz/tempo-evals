@@ -512,7 +512,7 @@ quality   = 2 ** -(2 × extra_checkout_attempts
 ```
 
 A task's baseline is half the median turns and half the median seconds of its
-passing trials in the checkout-v3 calibration run, each taken separately
+passing trials in a calibration run of this version, each taken separately
 (`shared/checkout/baselines.json`, written by `scripts/checkout_baselines.py` and
 synced to each task's `tests/efficiency_baseline.json`). A trial that does the
 task in half the typical turns and time scores 1, a typical passing trial scores
@@ -524,6 +524,9 @@ checkout is not scored below an API one for needing more steps. A task with
 no passing calibration trial borrows its family's baselines from other rails,
 scaled by how the rails compare on the families both measured. A task
 without a baseline records its raw metrics and has no quality score.
+`calibrated_for` in `baselines.json` names the benchmark version they were
+measured on; sync writes none for another version, so v3 has no quality score
+until a v3 run recalibrates them.
 Turns count model calls in the Harbor trajectory, excluding copied
 context. Tool calls are recorded in efficiency.json but not scored, since
 penalizing them rewards an agent for checking less. Time spans the first to last user/agent timestamp;

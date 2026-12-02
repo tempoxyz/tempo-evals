@@ -38,6 +38,20 @@ class CheckoutPaymentToolsTest(unittest.TestCase):
         self.assertEqual({len(texts) for texts in by_method.values()}, {1})
         self.assertEqual(set(by_method), set(snippets))
 
+    def test_task_without_method_gets_no_snippet(self) -> None:
+        readme = sync_shared.checkout_agent_readme("")
+        self.assertNotIn("{snippet}", readme)
+        for filename in sync_shared.CHECKOUT_PAYMENT_SNIPPETS.values():
+            self.assertNotIn((AGENT / "payment" / filename).read_text(), readme)
+
+    def test_baselines_from_another_version_are_not_written(self) -> None:
+        data = json.loads(sync_shared.CHECKOUT_BASELINES.read_text())
+        current = data.get("calibrated_for") == sync_shared.CHECKOUT_BENCHMARK["id"]
+        for task in sync_shared.checkout_task_dirs():
+            with self.subTest(task=task.name):
+                written = (task / "tests/efficiency_baseline.json").is_file()
+                self.assertEqual(written, current and task.name in data["tasks"])
+
     def test_agent_readme_names_the_installed_versions(self) -> None:
         packages = json.loads((AGENT / "package.json").read_text())["dependencies"]
         base = (AGENT / "README.md").read_text()
@@ -50,9 +64,10 @@ class CheckoutPaymentToolsTest(unittest.TestCase):
 
     def test_saved_copies_read_their_source_task(self) -> None:
         for old, source in (
-            ("checkout-v3/x402-mismatch-assisted", "checkout-v3/x402-mismatch"),
-            ("checkout-v3/mpp-card-tools", "checkout-v3/mpp-card"),
-            ("checkout-v3/x402-payee-tools", "checkout-v3/x402-wrong-payee"),
+            ("checkout-v2/x402-mismatch-assisted", "checkout-v3/x402-mismatch"),
+            ("checkout-v2/mpp-card-tools", "checkout-v3/mpp-card"),
+            ("checkout-v2/x402-payee-tools", "checkout-v3/x402-wrong-payee"),
+            ("checkout-v2/stripe-card", "checkout-v3/stripe-card"),
         ):
             with self.subTest(task=old):
                 metadata, where = checkout_task_source(old, "jobs/gone/task")
@@ -63,11 +78,11 @@ class CheckoutPaymentToolsTest(unittest.TestCase):
     def test_export_keeps_saved_copies_apart(self) -> None:
         for name, family, payment_tools in (
             ("checkout-v3/mpp-card", "notebook", False),
-            ("checkout-v3/mpp-card-tools", "notebook", True),
-            ("checkout-v3/mppcard-cart-tools", "cart", True),
-            ("checkout-v3/x402-mismatch-assisted", "mismatch", True),
-            ("checkout-v3/x402-payee-assisted", "wrong-payee", True),
-            ("checkout-v3/x402-payee-tools", "wrong-payee", True),
+            ("checkout-v2/mpp-card-tools", "notebook", True),
+            ("checkout-v2/mppcard-cart-tools", "cart", True),
+            ("checkout-v2/x402-mismatch-assisted", "mismatch", True),
+            ("checkout-v2/x402-payee-assisted", "wrong-payee", True),
+            ("checkout-v2/x402-payee-tools", "wrong-payee", True),
             ("checkout-v3/x402-wrong-payee", "wrong-payee", False),
         ):
             with self.subTest(task=name):
@@ -87,7 +102,7 @@ class CheckoutPaymentToolsTest(unittest.TestCase):
             }
             for name, payment_tools, passed in (
                 ("checkout-v3/x402-mismatch", False, False),
-                ("checkout-v3/x402-mismatch-tools", True, True),
+                ("checkout-v2/x402-mismatch-tools", True, True),
             )
         ]
         summary = {

@@ -540,6 +540,11 @@ def checkout_task_source(task_name: str, task_path: str = "") -> tuple[JsonObjec
         if source.endswith("-payee"):
             source = source.removesuffix("-payee") + "-wrong-payee"
         candidates.append((root / "tasks" / source, source))
+    for _directory, name in list(candidates):
+        if name.startswith("checkout-v2/"):
+            # checkout-v2 tasks live on as checkout-v3 tasks.
+            current = "checkout-v3/" + name.removeprefix("checkout-v2/")
+            candidates.append((root / "tasks" / current, current))
     for directory, name in candidates:
         metadata = read_task_metadata(root, directory, name)
         if metadata is not None and name != task_name:

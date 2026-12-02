@@ -23,6 +23,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 BASELINES = ROOT / "shared/checkout/baselines.json"
 TASKS = ROOT / "tasks/checkout-v3"
@@ -129,6 +131,8 @@ def main(argv: list[str]) -> int:
         print(__doc__.strip(), file=sys.stderr)
         return 2
     data = json.loads(BASELINES.read_text())
+    benchmarks = yaml.safe_load((ROOT / "config/benchmarks.yaml").read_text())
+    data["calibrated_for"] = benchmarks["checkout"]["id"]
     data["tasks"] = baselines([Path(arg) for arg in argv])
     BASELINES.write_text(json.dumps(data, indent=2) + "\n")
     print(f"Wrote baselines for {len(data['tasks'])} task(s)")

@@ -363,18 +363,22 @@ def sync_checkout_grading() -> None:
 # trials, each taken separately; a task without a pass borrows its family
 # peers' baselines, scaled by rail. Sync writes each task's entry to
 # tests/efficiency_baseline.json; a task without one has no quality score.
+# Baselines calibrated for another benchmark version (calibrated_for) are not
+# written, so quality stays blank until a run of this version recalibrates them.
 CHECKOUT_BASELINES = CHECKOUT_SHARED_DIR / "baselines.json"
 
 
 def sync_checkout_baselines() -> None:
-    baselines = json.loads(CHECKOUT_BASELINES.read_text())["tasks"]
+    data = json.loads(CHECKOUT_BASELINES.read_text())
+    baselines = data["tasks"]
+    current = data.get("calibrated_for") == CHECKOUT_BENCHMARK["id"]
     tasks = {task.name: task for task in checkout_task_dirs()}
     unknown = sorted(set(baselines) - set(tasks))
     if unknown:
         raise ValueError(f"baselines for unknown checkout tasks: {unknown}")
     for name, task in tasks.items():
         target = task / "tests/efficiency_baseline.json"
-        baseline = baselines.get(name)
+        baseline = baselines.get(name) if current else None
         if baseline is not None:
             write_file(target, json.dumps(baseline, indent=2) + "\n")
         else:
@@ -463,11 +467,15 @@ CHECKOUT_PAYMENT_SNIPPETS = {
 
 
 def checkout_agent_readme(method: str) -> str:
-    """The agent README for one payment method."""
-    if method not in CHECKOUT_PAYMENT_SNIPPETS:
+    """The agent README for one payment method; no method gives no snippet."""
+    if method and method not in CHECKOUT_PAYMENT_SNIPPETS:
         raise ValueError(f"no payment snippet for method {method!r}")
     shared = CHECKOUT_SHARED_DIR / "agent"
-    snippet = (shared / "payment" / CHECKOUT_PAYMENT_SNIPPETS[method]).read_text()
+    snippet = (
+        (shared / "payment" / CHECKOUT_PAYMENT_SNIPPETS[method]).read_text()
+        if method
+        else ""
+    )
     base = (shared / "README.md").read_text()
     if base.count("{snippet}") != 1:
         raise ValueError("shared/checkout/agent/README.md needs one {snippet}")
@@ -486,7 +494,9 @@ def sync_checkout_agent_bundle() -> None:
         metadata = tomlkit.parse((task_dir / "task.toml").read_text())
         write_file(
             task_dir / "environment/agent/README.md",
-            checkout_agent_readme(metadata["metadata"]["required_method"]),
+            checkout_agent_readme(
+                str(metadata.get("metadata", {}).get("required_method", ""))
+            ),
         )
         metadata["metadata"]["mpp_client_profile"] = "prepared"
         write_file(task_dir / "task.toml", tomlkit.dumps(metadata))
