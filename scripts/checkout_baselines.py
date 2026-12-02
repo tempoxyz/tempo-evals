@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINES = ROOT / "shared/checkout/baselines.json"
-TASKS = ROOT / "tasks/checkout-v2"
+TASKS = ROOT / "tasks/checkout-v3"
 # A typical passing trial is this many baselines of work.
 TYPICAL_OVER_BASELINE = 2
 # Retired payment-tools copies, measured under a different agent README.
