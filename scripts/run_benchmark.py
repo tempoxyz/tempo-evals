@@ -389,25 +389,25 @@ def is_tempo_tasks_path(path: str) -> bool:
 
 
 def is_checkout_tasks_path(path: str) -> bool:
-    return Path(path).resolve().is_relative_to(Path("tasks/checkout-v2").resolve())
+    return Path(path).resolve().is_relative_to(Path("tasks/checkout-v3").resolve())
 
 
 def has_checkout_tasks() -> bool:
     return any(
         task_file.is_file()
-        for task_file in Path("tasks/checkout-v2").glob("*/task.toml")
+        for task_file in Path("tasks/checkout-v3").glob("*/task.toml")
     )
 
 
 def selected_checkout_tasks(options: dict[str, Any]) -> set[str]:
     names = {
         task_file.parent.name
-        for task_file in Path("tasks/checkout-v2").glob("*/task.toml")
+        for task_file in Path("tasks/checkout-v3").glob("*/task.toml")
     }
     requested_path = options.get("tasks")
     if requested_path and is_checkout_tasks_path(requested_path):
         path = Path(requested_path).resolve()
-        if path != Path("tasks/checkout-v2").resolve():
+        if path != Path("tasks/checkout-v3").resolve():
             names &= {path.name}
     task_filter = options.get("task_filter")
     if task_filter:
@@ -415,7 +415,7 @@ def selected_checkout_tasks(options: dict[str, Any]) -> set[str]:
             name
             for name in names
             if fnmatch.fnmatchcase(name, task_filter)
-            or fnmatch.fnmatchcase(f"checkout-v2/{name}", task_filter)
+            or fnmatch.fnmatchcase(f"checkout-v3/{name}", task_filter)
         }
     return names
 
@@ -461,12 +461,12 @@ def preflight(variant: dict[str, Any], options: dict[str, Any]) -> None:
         selected = set()
         for name in selected_checkout_tasks(options):
             metadata = tomlkit.parse(
-                (Path("tasks/checkout-v2") / name / "task.toml").read_text()
+                (Path("tasks/checkout-v3") / name / "task.toml").read_text()
             )["metadata"]
             # Cart tasks need their source payment method's credentials.
             selected.add(
                 metadata.get("source_task")
-                or metadata.get("scenario_id", f"checkout-v2/{name}").rsplit("/", 1)[-1]
+                or metadata.get("scenario_id", f"checkout-v3/{name}").rsplit("/", 1)[-1]
             )
         if not os.environ.get("STRIPE_TEST_SECRET_KEY", "").startswith("sk_test_"):
             raise RuntimeError("Stripe checkout requires STRIPE_TEST_SECRET_KEY")
@@ -614,7 +614,7 @@ def task_paths(options: dict[str, Any]) -> list[str]:
         "tempo": "tasks/tempo-v1",
         "tempo-mcp": "tasks/tempo-mcp-v1",
         "mpp": "tasks/mpp",
-        "checkout": "tasks/checkout-v2",
+        "checkout": "tasks/checkout-v3",
     }
     suite = options.get("task_suite") or "tempo"
     return (
@@ -1043,7 +1043,7 @@ def datasets_for_suite(task_suite: str) -> list[dict[str, Any]]:
     if task_suite == "tempo-mcp":
         return copy.deepcopy(RUN_CONFIG["mcp_only_datasets"])
     if task_suite == "checkout":
-        return [{"path": "tasks/checkout-v2"}]
+        return [{"path": "tasks/checkout-v3"}]
     return copy.deepcopy(read_yaml("config/datasets.yaml").get("datasets", []))
 
 
@@ -1072,13 +1072,13 @@ def apply_task_filter(
         return config
 
     if any(
-        dataset.get("path") == "tasks/checkout-v2"
+        dataset.get("path") == "tasks/checkout-v3"
         for dataset in config.get("datasets", [])
     ):
         config["datasets"] = [
             {
-                "path": "tasks/checkout-v2",
-                "task_names": [task_filter.removeprefix("checkout-v2/")],
+                "path": "tasks/checkout-v3",
+                "task_names": [task_filter.removeprefix("checkout-v3/")],
             }
         ]
         return config
@@ -1170,7 +1170,7 @@ def redirect_dataset_paths(config: dict[str, Any], staging_root: Path) -> None:
         "tasks/mpp": str(staging_root / "tasks" / "mpp"),
         "tasks/tempo-v1": str(staging_root / "tasks" / "tempo-v1"),
         "tasks/tempo-mcp-v1": str(staging_root / "tasks" / "tempo-mcp-v1"),
-        "tasks/checkout-v2": str(staging_root / "tasks" / "checkout-v2"),
+        "tasks/checkout-v3": str(staging_root / "tasks" / "checkout-v3"),
         "tasks": str(staging_root / "tasks" / "tempo-v1"),
     }
     changed = False
@@ -1419,9 +1419,9 @@ def stage_task_datasets(
     browser_profile: str = "local",
 ) -> None:
     if checkout:
-        staged_checkout = staging_root / "tasks" / "checkout-v2"
+        staged_checkout = staging_root / "tasks" / "checkout-v3"
         staged_checkout.parent.mkdir(parents=True, exist_ok=True)
-        copy_tasks(Path("tasks/checkout-v2"), staged_checkout)
+        copy_tasks(Path("tasks/checkout-v3"), staged_checkout)
         for task_file in staged_checkout.glob("*/task.toml"):
             stage_browser_profile(task_file.parent, browser_profile)
         if images is not None:
@@ -1525,7 +1525,7 @@ def alias_checkout_tasks(
     hash a random salt kept outside the staging directory, so a resumed job
     keeps its names while no value in the sandbox reproduces them.
     """
-    staged = staging_root / "tasks" / "checkout-v2"
+    staged = staging_root / "tasks" / "checkout-v3"
     if not staged.is_dir():
         return {}
     salt_path = Path(".cache") / "checkout-alias-salts" / run_id
@@ -1635,7 +1635,7 @@ def direct_task_filters(run_id: str, options: dict[str, Any]) -> list[str]:
     )
     if options.get("task_suite") != "checkout" or not aliases_file.exists():
         return [pattern]
-    pattern = pattern.removeprefix("checkout-v2/")
+    pattern = pattern.removeprefix("checkout-v3/")
     aliases = json.loads(aliases_file.read_text())
     matched = [
         alias for name, alias in aliases.items() if fnmatch.fnmatchcase(name, pattern)
@@ -1660,11 +1660,11 @@ def stage_direct_task_path(
         )
         aliases = alias_checkout_tasks({}, staging_root, run_id)
         relative = (
-            Path(task_path).resolve().relative_to(Path("tasks/checkout-v2").resolve())
+            Path(task_path).resolve().relative_to(Path("tasks/checkout-v3").resolve())
         )
         if relative.parts:
             relative = Path(aliases.get(relative.parts[0], relative.parts[0]))
-        return str(staging_root / "tasks/checkout-v2" / relative)
+        return str(staging_root / "tasks/checkout-v3" / relative)
     if docs_bundle is None and mpp_docs_bundle is None:
         return task_path
 

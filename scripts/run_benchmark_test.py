@@ -136,7 +136,7 @@ class RunBenchmarkTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as root:
             staging = Path(root)
-            staged = staging / "tasks" / "checkout-v2"
+            staged = staging / "tasks" / "checkout-v3"
             for name in ("apicard", "apicard-mismatch", "x402-mismatch"):
                 (staged / name).mkdir(parents=True)
                 (staged / name / "task.toml").write_text("")
@@ -238,7 +238,7 @@ invalid-name=ignored
         volume = "checkout-browser-output"
         output = f"{volume}:/tmp/.playwright-mcp"
         completed = {"condition": "service_completed_successfully"}
-        tasks = sorted(Path("tasks/checkout-v2").glob("*/task.toml"))
+        tasks = sorted(Path("tasks/checkout-v3").glob("*/task.toml"))
         # Directed notebook and cart tasks, and must-refuse,
         # declined-card and underfunded tasks.
         checkout = yaml.safe_load(Path("config/tasks.yaml").read_text())["checkout"]
@@ -253,9 +253,7 @@ invalid-name=ignored
             + len(checkout["cart"])
             + len(checkout["price_change"])
             + sum(len(sources) for sources in checkout["refusals"].values())
-            + len(checkout["pay_inject"])
-            # Payment-tools copies of existing tasks.
-            + len(checkout["payment_tools"]),
+            + len(checkout["pay_inject"]),
         )
         for task_file in tasks:
             task = task_file.parent
@@ -307,10 +305,10 @@ invalid-name=ignored
             for profile in ("local", "browserbase", "kernel"):
                 stage = Path(root) / profile
                 stage_task_datasets(stage, None, checkout=True, browser_profile=profile)
-                for task in (stage / "tasks/checkout-v2").iterdir():
+                for task in (stage / "tasks/checkout-v3").iterdir():
                     if not (task / "task.toml").exists():
                         continue
-                    source = Path("tasks/checkout-v2") / task.name
+                    source = Path("tasks/checkout-v3") / task.name
                     # Every profile runs the committed compose unchanged.
                     for path in source.rglob("*"):
                         if (
@@ -593,7 +591,7 @@ invalid-name=ignored
 
     def test_finalize_config_selects_checkout_only_when_requested(self) -> None:
         config = finalize_config(base_config(), {"task_suite": "checkout"})
-        self.assertEqual(config["datasets"], [{"path": "tasks/checkout-v2"}])
+        self.assertEqual(config["datasets"], [{"path": "tasks/checkout-v3"}])
         self.assertEqual(config["verifier"]["env"], {})
 
     def test_checkout_method_hint_only_reaches_oracle(self) -> None:
@@ -631,7 +629,7 @@ invalid-name=ignored
                 )
                 self.assertEqual(
                     result["datasets"],
-                    [{"path": "tasks/checkout-v2", "task_names": [slug]}],
+                    [{"path": "tasks/checkout-v3", "task_names": [slug]}],
                 )
 
     def test_mpp_slug_filter_still_selects_mpp(self) -> None:
@@ -649,7 +647,7 @@ invalid-name=ignored
                 datasets = finalize_config(base_config(), {"task_suite": suite})[
                     "datasets"
                 ]
-                self.assertNotIn({"path": "tasks/checkout-v2"}, datasets)
+                self.assertNotIn({"path": "tasks/checkout-v3"}, datasets)
 
     def test_claude_preflight_accepts_proxy_credentials(self) -> None:
         with patch.dict(
@@ -712,7 +710,7 @@ invalid-name=ignored
 
     def test_checkout_explicit_task_path_requires_suite_selection(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "--task-suite checkout"):
-            preflight({}, {"tasks": "tasks/checkout-v2/stripe-card"})
+            preflight({}, {"tasks": "tasks/checkout-v3/stripe-card"})
 
     def test_checkout_preflight_rejects_missing_task(self) -> None:
         with (
@@ -802,7 +800,7 @@ invalid-name=ignored
         ):
             for selection in (
                 {"task_filter": slug},
-                {"tasks": f"tasks/checkout-v2/{slug}"},
+                {"tasks": f"tasks/checkout-v3/{slug}"},
             ):
                 with (
                     self.subTest(slug=slug, selection=selection),
@@ -1215,7 +1213,7 @@ invalid-name=ignored
                 "profile": profile,
                 "sync": False,
                 "task_suite": "checkout",
-                "tasks": "tasks/checkout-v2/stripe-card",
+                "tasks": "tasks/checkout-v3/stripe-card",
             }
             with (
                 self.subTest(profile=profile),
@@ -1606,7 +1604,7 @@ invalid-name=ignored
             with patch("scripts.run_benchmark.copy_tasks") as copy:
                 stage_task_datasets(staging_root, None, checkout=True)
             copy.assert_called_once_with(
-                Path("tasks/checkout-v2"), staging_root / "tasks/checkout-v2"
+                Path("tasks/checkout-v3"), staging_root / "tasks/checkout-v3"
             )
 
     def test_daytona_image_override_replaces_only_agent_and_verifier_bases(
@@ -1619,10 +1617,10 @@ invalid-name=ignored
         with tempfile.TemporaryDirectory() as directory:
             staging_root = Path(directory)
             stage_task_datasets(staging_root, None, images=images, checkout=True)
-            for task in (staging_root / "tasks/checkout-v2").iterdir():
+            for task in (staging_root / "tasks/checkout-v3").iterdir():
                 if not (task / "task.toml").exists():
                     continue
-                source = Path("tasks/checkout-v2") / task.name
+                source = Path("tasks/checkout-v3") / task.name
                 for role, dockerfile in (
                     ("agent", "environment/Dockerfile"),
                     ("verifier", "tests/Dockerfile"),

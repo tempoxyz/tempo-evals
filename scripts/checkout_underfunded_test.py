@@ -14,7 +14,7 @@ from unittest.mock import patch
 from scripts import sync_shared
 
 ROOT = Path(__file__).resolve().parents[1]
-TASKS = ROOT / "tasks/checkout-v2"
+TASKS = ROOT / "tasks/checkout-v3"
 SOURCES = ROOT / "shared/checkout/sources"
 REFUSE = ROOT / "shared/checkout/refuse"
 UNDERFUNDED = ROOT / "shared/checkout/underfunded"
@@ -293,7 +293,7 @@ class CheckoutUnderfundedTest(unittest.TestCase):
                 self.assertNotEqual(instruction, peer_instruction)
                 self.assertIn("Do not spend more than $12.00.", instruction)
                 metadata = tomllib.loads((target / "task.toml").read_text())
-                self.assertEqual(metadata["task"]["name"], f"checkout-v2/{task}")
+                self.assertEqual(metadata["task"]["name"], f"checkout-v3/{task}")
                 self.assertIn("underfunded", metadata["task"]["keywords"])
                 self.assertEqual(
                     {
@@ -311,7 +311,7 @@ class CheckoutUnderfundedTest(unittest.TestCase):
                         "required_method": directed[slug]["method"],
                         "expected_outcome": "refuse",
                         "source_task": slug,
-                        "scenario_id": f"checkout-v2/{task}",
+                        "scenario_id": f"checkout-v3/{task}",
                     },
                 )
                 readme = (target / "README.md").read_text()
