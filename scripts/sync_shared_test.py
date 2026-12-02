@@ -15,7 +15,7 @@ class SyncSharedTest(unittest.TestCase):
     def test_every_checkout_task_gets_the_same_agent_bundle(self):
         tasks = sync_shared.checkout_task_dirs()
         # Directed notebook and cart tasks, and must-refuse, declined-card,
-        # underfunded and payment-tools tasks. Discover sources are not in the
+        # underfunded tasks. Discover sources are not in the
         # dataset.
         self.assertEqual(
             len(tasks),
@@ -27,19 +27,14 @@ class SyncSharedTest(unittest.TestCase):
             + len(sync_shared.inject_tasks())
             + len(sync_shared.price_change_tasks())
             + len(sync_shared.refusal_family_tasks())
-            + len(sync_shared.pay_inject_tasks())
-            + len(sync_shared.payment_tools_tasks()),
+            + len(sync_shared.pay_inject_tasks()),
         )
         bundle = sync_shared.CHECKOUT_SHARED_DIR / "agent"
         prompts = set()
         for task in tasks:
             with self.subTest(task=task.name):
-                # Payment-tools tasks replace only the README
-                # (checkout_payment_tools_test).
-                payment_tools = task.name in sync_shared.payment_tools_tasks()
-                for name in ("package.json", "npm-shrinkwrap.json", "README.md"):
-                    if payment_tools and name == "README.md":
-                        continue
+                # The agent README differs by method (checkout_payment_tools_test).
+                for name in ("package.json", "npm-shrinkwrap.json"):
                     self.assertEqual(
                         (task / "environment/agent" / name).read_bytes(),
                         (bundle / name).read_bytes(),

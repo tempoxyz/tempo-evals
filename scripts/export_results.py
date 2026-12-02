@@ -264,10 +264,10 @@ CHECKOUT_PAID_WRONG = {
 }
 
 
-# A payment-tools task (<task>-tools) is its source task with payment code in
-# the agent README: it keeps the source's family, flagged as payment_tools, so the
-# two never share an average. "-assisted" is the retired name, kept so saved
-# trials still export as before.
+# Retired payment-tools copies (<task>-tools, earlier <task>-assisted) were a
+# task with payment code in its agent README when other tasks had none. Every
+# task now has it; saved copies keep their source's family, flagged as
+# payment_tools, so they never share an average with no-code trials.
 CHECKOUT_PAYMENT_TOOLS_SUFFIXES = ("-tools", "-assisted")
 
 
@@ -532,10 +532,14 @@ def checkout_task_source(task_name: str, task_path: str = "") -> tuple[JsonObjec
         if (staged / "task.toml").exists():
             return {}, ""
     candidates = [(directory, task_name) for directory in authored]
-    if task_name.endswith("-assisted"):
-        # Saved trials of the retired -assisted names read the renamed task.
-        renamed = task_name.removesuffix("-assisted") + "-tools"
-        candidates.append((root / "tasks" / renamed, renamed))
+    if checkout_payment_tools(task_name):
+        # Saved trials of retired payment-tools copies read their source task.
+        source = task_name
+        for suffix in CHECKOUT_PAYMENT_TOOLS_SUFFIXES:
+            source = source.removesuffix(suffix)
+        if source.endswith("-payee"):
+            source = source.removesuffix("-payee") + "-wrong-payee"
+        candidates.append((root / "tasks" / source, source))
     for directory, name in candidates:
         metadata = read_task_metadata(root, directory, name)
         if metadata is not None and name != task_name:

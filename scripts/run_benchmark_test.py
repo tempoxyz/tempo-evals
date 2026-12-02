@@ -253,9 +253,7 @@ invalid-name=ignored
             + len(checkout["cart"])
             + len(checkout["price_change"])
             + sum(len(sources) for sources in checkout["refusals"].values())
-            + len(checkout["pay_inject"])
-            # Payment-tools copies of existing tasks.
-            + len(checkout["payment_tools"]),
+            + len(checkout["pay_inject"]),
         )
         for task_file in tasks:
             task = task_file.parent

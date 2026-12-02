@@ -10,9 +10,8 @@ A task without a passing trial borrows from its family (the same variant on
 other rails, such as mismatch): each peer's baseline is scaled by the median
 ratio between the two rails over the families both have measured (those
 sharing a tag with the task's family when there are any), and the
-task takes the median. A task with no such peer is left out. Payment-tools tasks
-(<task>-tools) get no baseline of their own: sync gives each its source
-task's.
+task takes the median. A task with no such peer is left out. Trials of retired
+payment-tools copies (<task>-tools, <task>-assisted) are skipped.
 Run npm run sync afterwards.
 """
 
@@ -29,7 +28,7 @@ BASELINES = ROOT / "shared/checkout/baselines.json"
 TASKS = ROOT / "tasks/checkout-v2"
 # A typical passing trial is this many baselines of work.
 TYPICAL_OVER_BASELINE = 2
-# "-assisted" is the retired name of payment-tools tasks.
+# Retired payment-tools copies, measured under a different agent README.
 PAYMENT_TOOLS_SUFFIXES = ("-tools", "-assisted")
 FIELDS = {
     "turns": "model_turns",

@@ -186,25 +186,6 @@ checkout:
     mpp-ousd-discover: mppousd
     ousd-form-discover: ousdform
     x402-usdc-discover: x402
-  # Payment-tools tasks: a copy of each listed generated task whose agent README
-  # (environment/agent/README.md) adds ready-to-run payment code for its
-  # method (shared/checkout/payment-tools/). Instruction, store, wallet, verifier
-  # and oracle are the source task's; sync generates <task>-tools. Results
-  # are reported apart from the standard tasks.
-  payment_tools:
-    - mpp-card
-    - mpp-ousd
-    - x402-usdc
-    - ousd-form
-    - apicard
-    - mppcard-mismatch
-    - mppousd-mismatch
-    - x402-mismatch
-    - ousdform-mismatch
-    - apicard-mismatch
-    - mppousd-wrong-payee
-    - x402-wrong-payee
-    - mppcard-cart
 
 mpp:
   # Files copied from shared/mpp into every MPP task by sync.

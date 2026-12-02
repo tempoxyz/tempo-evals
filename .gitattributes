@@ -14,4 +14,3 @@ tasks/checkout-v2/*-cart-*/** linguist-generated=true
 tasks/checkout-v2/*/environment/wallet/** linguist-generated=true
 tasks/checkout-v2/*/environment/link/** linguist-generated=true
 tasks/checkout-v2/*/environment/browser/** linguist-generated=true
-tasks/checkout-v2/*-tools/** linguist-generated=true
