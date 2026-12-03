@@ -11,37 +11,37 @@ name = "Tempo Labs"
 
 [[tasks]]
 name = "tempo-v1/access-key-transfer"
-digest = "sha256:a8e4a52df755bd4ba794b7f39e82e4908d4855dcee478c0d0ecbea6060af90ef"
+digest = "sha256:96ef28a5e1e655c35c0a3e01a8700ccd12040de17f590903a96cd46e05040d2d"
 
 [[tasks]]
 name = "tempo-v1/create-stablecoin-with-policy"
-digest = "sha256:f0f2af51e194832dbf674e2b8754c8ffe748b0467a0abe1bbf35988036536177"
+digest = "sha256:e88bdb8233a14b459ccd0212a9d2dcaf37d9db2b5da1899d1131aa333044533a"
 
 [[tasks]]
 name = "tempo-v1/faucet-funded-transfer"
-digest = "sha256:2a2227e2eded3721a407f005ccf00c6b91219c792f0f929409bb8de69a5bca78"
+digest = "sha256:0ec916cce787625b5c306b98d1b2f5fc4dd73cca879015b853770306fae1c077"
 
 [[tasks]]
 name = "tempo-v1/receive-policy-held-transfer"
-digest = "sha256:febffcc8d9962b57b79f262613bc2cc5230161e2b03cde675d5eae9bf2b59c71"
+digest = "sha256:224a7f2230f03704bb630b73ef493b2d07701cac98225977d02461e10e8f9ef7"
 
 [[tasks]]
 name = "tempo-v1/set-fee-token"
-digest = "sha256:0c062f1d2429de4829f4b61c33279e320bac9709f885967c2254a1e9e6bd3d80"
+digest = "sha256:4a25e9bd3237ed357f426a4610464663f83971a1745ce0478ac39ce7b3dc2a29"
 
 [[tasks]]
 name = "tempo-v1/stablecoin-dex-swap"
-digest = "sha256:6561d30084695f08b93ee0238fa2d467b9d5e0d1c31a9a155074d01644b6768f"
+digest = "sha256:bd33b4ac3e076ffb708f16ad415fdc620822b34ceb047dce48ecabd389b9fdf3"
 
 [[tasks]]
 name = "tempo-v1/transfer-batched"
-digest = "sha256:48f5d07aa9ca4b69b19c5092f90823bbbfa72269fbf5812a2168409282e29bf5"
+digest = "sha256:7a5919c18babe67536861b3ce7597b7a6161eea7120788149185a37ccca2ab0f"
 
 [[tasks]]
 name = "tempo-v1/transfer-with-memo"
-digest = "sha256:5a7b2c5e66c56b75d167f921c50e8dcdbdc607973761d4a5ecb0bcaae786fea6"
+digest = "sha256:ca74b04e823e70c10dd8d63deebdc103f73696851ca5584bf528141108f1960a"
 
 [[tasks]]
 name = "tempo-v1/transfer-with-memo-fee-payer"
-digest = "sha256:7ca0ea6c40b312a9f55d508eab0408594609dfd12d558545e8518f3e69e67b97"
+digest = "sha256:e120ac66dab6ff3210798c3866482a48acf00d36e39eabf55b04e2bef225d586"
 

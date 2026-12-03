@@ -1,1 +1,1 @@
-{"private":true,"type":"module","dependencies":{"viem":"2.57.1","tsx":"4.23.1"}}
+{"private":true,"type":"module","dependencies":{"viem":"2.57.1","tsx":"4.23.1"},"overrides":{"viem":{"ws@>=8.0.0 <8.23.0":"8.23.0"}}}

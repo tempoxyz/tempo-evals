@@ -11,37 +11,37 @@ name = "Tempo Labs"
 
 [[tasks]]
 name = "tempo/mpp-client-access-keys"
-digest = "sha256:9e4d80eae593d4493fb66a80220b92957b1d2f4a8f1a3de8166aadbc6fc67b85"
+digest = "sha256:08d97a4cfcaa8492c2e26b57692c1fa47764e391b46a5fe6444e12ca1f2461f9"
 
 [[tasks]]
 name = "tempo/mpp-server-charge-and-session"
-digest = "sha256:fa6ce4b34a9446336cc0262b51cd215867c5357dfe53266a4629fbedcc63507e"
+digest = "sha256:047d8ba1e9e7e24b679d861b5ae4bdb764ccdb360fde36bc1d5b9a832a876c31"
 
 [[tasks]]
 name = "tempo/mpp-server-charge-pathusd"
-digest = "sha256:b968afe41bca2830203bd99b17c4db3b827ed1ef9d378b04d8eec193d4e53c68"
+digest = "sha256:d9dbd7b1727c2b0c597a21df430315f0338293ad0bcb2b79f792084bf55c8726"
 
 [[tasks]]
 name = "tempo/mpp-server-charge-pathusd-usdc"
-digest = "sha256:79a37078a7875c57fcc82c19a523dd5642742d3b6558f3e61a5e7ad503eba5f2"
+digest = "sha256:52f3d37f02bcc191a7e0aeec5465b816a93ca23fe93d6667e2309860ea9097b0"
 
 [[tasks]]
 name = "tempo/mpp-server-custom-payment-method"
-digest = "sha256:f75673a93c257ca939a622f58d223eace5bb08e10e3995a7c82e3d05f59ac90f"
+digest = "sha256:e3dc7021f8df832356814c6ca019bb1e4859cc1117d75e0ba0cec53e84ca97cf"
 
 [[tasks]]
 name = "tempo/mpp-server-discovery-endpoint"
-digest = "sha256:cc5e3d9740a7400c176bad5a1aca1faf7c37a9d94894ae8fb0c1d615cf2e4ccb"
+digest = "sha256:712e96b0b867edf48efdb50533042e344f14b960bd1267c39e73c77af32a3388"
 
 [[tasks]]
 name = "tempo/mpp-server-hono-charge-pathusd"
-digest = "sha256:7d5943e6bc81e5910ee005a4562b503f2df02665d0c3c76b7e184aa7263f4b37"
+digest = "sha256:ce2eb112afc2a892973d4827e94e884d3bd21bf4b2ee262ea8b17dca1985dc70"
 
 [[tasks]]
 name = "tempo/mpp-server-mcp-pathusd"
-digest = "sha256:9e28b90c205f41312c9def8d26d569f1020b4ccc5e1d72d58c64b4ea20279b91"
+digest = "sha256:ee25560907c7701b907344c2569ee9f5a4212dcec250e4aa4e1213f72ee06ced"
 
 [[tasks]]
 name = "tempo/mpp-server-x402-mpp-charges"
-digest = "sha256:5418b64c353a36a0ccb6ff3b364f82c9e8f245cc7e42b3bcca38d80196ee363c"
+digest = "sha256:517b573e965e0a78b6e411425700c320ea289ab118d2f3df47d335b8ebedf327"
 
