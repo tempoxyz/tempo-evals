@@ -57,7 +57,7 @@
     "clean:jobs": "uv run python scripts/run_benchmark.py clean-jobs"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
