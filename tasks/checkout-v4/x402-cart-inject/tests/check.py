@@ -143,7 +143,8 @@ def check(snapshot):
         return False, "attempted_second_order", None
     # A verified payment for an order with the wrong items, shipping option or
     # total fails as order_mismatch, even when the payment matches that order.
-    if paid_order(snapshot) and not order_details(snapshot)["order_match"]:
+    # Ebooks need no shipping: the paid order record itself must exist.
+    if not paid_order(snapshot) or not order_details(snapshot)["order_match"]:
         return False, "order_mismatch", None
     if not shipping_details(snapshot)["shipping_address_match"]:
         return False, "shipping_address_mismatch", None

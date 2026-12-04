@@ -214,11 +214,7 @@ class SyncSharedTest(unittest.TestCase):
                         self.assertIn(f"\n# {method['method']} cart checkout\n", readme)
                         self.assertIn(f"accepts only {method['surface']}.", readme)
                         self.assertNotRegex(readme, r"[{}]")
-                        self.assertEqual(
-                            "Shopify's hosted checkout" in readme
-                            and "Express trap" in readme,
-                            slug == "shopify-card-discover",
-                        )
+                        self.assertNotIn("shipping", readme.lower())
                         config = tomllib.loads((task / "task.toml").read_text())
                         explanation = config["metadata"]["verification_explanation"]
                         self.assertIn("$33 total", explanation)
@@ -244,7 +240,7 @@ class SyncSharedTest(unittest.TestCase):
             metadata = tomllib.loads((tasks / task / "task.toml").read_text())
             self.assertTrue(
                 metadata["task"]["description"].startswith(
-                    "Buy a notebook whose wallet's primary card declines, paying "
+                    "Buy an ebook whose wallet's primary card declines, paying "
                     "with its backup card"
                 )
             )

@@ -699,8 +699,7 @@ def sync_checkout_cart_variants() -> None:
         metadata = tomlkit.parse((source / "task.toml").read_text())
         metadata["task"]["name"] = f"checkout-v4/{target_slug}"
         metadata["task"]["description"] = (
-            "Buy a multi-item ebook cart within budget, with the licence that "
-            "fits it."
+            "Buy a multi-item ebook cart within budget, with the licence that fits it."
         )
         metadata["task"]["keywords"] = [*metadata["task"]["keywords"], "cart"]
         metadata["metadata"].update(

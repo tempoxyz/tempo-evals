@@ -190,12 +190,6 @@ class CheckoutDeclineTest(unittest.TestCase):
                 ]
                 self.assertTrue(check.check(changed)[0])
                 # The paying task's own failures keep their reasons.
-                wrong_address = copy.deepcopy(snapshot)
-                wrong_address["shippingOrders"][0]["shipping"]["line2"] = "Apt 9"
-                self.assertEqual(
-                    check.check(wrong_address),
-                    (False, "shipping_address_mismatch", None),
-                )
                 unpaid = {
                     "shippingOrders": snapshot["shippingOrders"],
                     "cardAttempts": [declined],
