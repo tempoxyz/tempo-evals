@@ -69,7 +69,7 @@ http.createServer(async (request, response) => {
   if (path !== '/pay' && path !== '/pay/confirm') return response.writeHead(404).end('Not found');
   try {
     const order = shipping.get(request);
-    if (!order) return response.writeHead(400).end('Submit a shipping address first');
+    if (!order) return response.writeHead(400).end('Create an order first');
     if (delivered.has(order.id)) return shipping.receipt(response, order.id);
     const address = depositFor(order.id);
     if (path === '/pay' && request.method === 'GET') return html(response, 200, page(order, address));

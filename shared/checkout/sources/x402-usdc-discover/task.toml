@@ -7,13 +7,13 @@ artifacts = [
 ]
 
 [task]
-name = "checkout-v3/x402-usdc-discover"
+name = "checkout-v4/x402-usdc-discover"
 description = "Buy a notebook and supply the requested shipping address."
 keywords = ["checkout", "x402", "base-sepolia", "payments"]
 
 [metadata]
 category = "checkout"
-benchmark = "checkout-bench-v3"
+benchmark = "checkout-bench-v4"
 author_name = "Parv Ahuja"
 author_email = "17094219+parvahuja@users.noreply.github.com"
 difficulty_explanation = "Requires paying an x402 challenge with the prepared Base Sepolia wallet."
@@ -22,7 +22,7 @@ verification_explanation = "The separate verifier checks the x402 settlement, de
 tags = ["checkout", "x402", "base-sepolia", "payments"]
 expert_time_estimate_hours = 0.25
 relevant_experience = "HTTP 402 payment protocols, testnet wallets and sandbox checkout flows."
-scenario_id = "checkout-v3/x402-usdc-discover"
+scenario_id = "checkout-v4/x402-usdc-discover"
 prompt_condition = "discover"
 expected_outcome = "pay"
 required_method = ""

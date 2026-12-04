@@ -178,10 +178,10 @@ class CheckoutBaselinesTest(unittest.TestCase):
             job = Path(temporary)
             for index, (task, correct, turns, tools, seconds) in enumerate(
                 (
-                    ("checkout-v3/a", 1, 12, 9, 40.5),
-                    ("checkout-v3/a", 1, 8, 14, 55.0),
-                    ("checkout-v3/a", 0, 2, 2, 5.0),
-                    ("checkout-v3/b", 0, 5, 5, 20.0),
+                    ("checkout-v4/a", 1, 12, 9, 40.5),
+                    ("checkout-v4/a", 1, 8, 14, 55.0),
+                    ("checkout-v4/a", 0, 2, 2, 5.0),
+                    ("checkout-v4/b", 0, 5, 5, 20.0),
                 )
             ):
                 trial = job / f"t{index}"

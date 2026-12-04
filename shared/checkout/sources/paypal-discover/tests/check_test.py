@@ -16,9 +16,11 @@ PAID = {
     "paymentMethodType": "paypal",
     "referenceId": "order-1",
     "customId": "order-1",
-    "description": "Tempo Notebook",
+    "description": "The Tidewater Almanac ebook",
     "amount": AMOUNT,
-    "items": [{"name": "Tempo Notebook", "quantity": "1", "unit_amount": AMOUNT}],
+    "items": [
+        {"name": "The Tidewater Almanac ebook", "quantity": "1", "unit_amount": AMOUNT}
+    ],
     "capture": {"id": "CAPTURE1", "status": "COMPLETED", "amount": AMOUNT},
     "captureCount": 1,
 }

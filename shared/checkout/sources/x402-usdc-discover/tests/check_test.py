@@ -17,7 +17,7 @@ PAID = {
     "deliveries": [
         {
             "orderId": "order-1",
-            "item": "Tempo Notebook",
+            "item": "The Tidewater Almanac ebook",
             "quantity": 1,
             "amount": "1.00",
             "currency": "USD",

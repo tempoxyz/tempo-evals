@@ -77,7 +77,7 @@ class CheckoutShippingTest(unittest.TestCase):
                 self.assertEqual(result.returncode, int(mode == "fail"))
                 self.assertEqual((root / "snapshot.json").exists(), mode != "fail")
 
-    def test_each_payment_adapter_requires_the_paid_orders_exact_address(self):
+    def test_each_payment_adapter_requires_the_paid_orders_exact_order(self):
         for slug in sync_shared.TASKS_CONFIG["checkout"]["directed"]:
             with self.subTest(merchant=slug):
                 source = ROOT / "shared/checkout/sources" / slug
@@ -178,9 +178,6 @@ class CheckoutShippingTest(unittest.TestCase):
                         wrong = copy.deepcopy(paid)
                         wrong["shippingOrders"] = value
                         self.assertFalse(verifier.check(wrong)[0])
-                    missing = copy.deepcopy(paid)
-                    del missing["shippingOrders"][0]["shipping"]["line2"]
-                    self.assertFalse(verifier.check(missing)[0])
                     unpaid = copy.deepcopy(paid)
                     for key in (
                         "sessions",
@@ -192,15 +189,10 @@ class CheckoutShippingTest(unittest.TestCase):
                         if key in unpaid:
                             unpaid[key] = []
                     self.assertFalse(verifier.check(unpaid)[0])
-                    normalized = copy.deepcopy(paid)
-                    normalized["shippingOrders"][0]["shipping"]["name"] = (
-                        "  AVERY   CHEN "
-                    )
-                    self.assertTrue(verifier.check(normalized)[0])
                     with tempfile.TemporaryDirectory() as directory:
                         directory = Path(directory)
                         snapshot = directory / "snapshot.json"
-                        snapshot.write_text(json.dumps(missing))
+                        snapshot.write_text(json.dumps(mispriced))
                         with (
                             patch.object(verifier, "SNAPSHOT", snapshot),
                             patch.object(verifier, "LOG_DIR", directory),
@@ -211,7 +203,7 @@ class CheckoutShippingTest(unittest.TestCase):
                             {"reward": 0},
                         )
                         details = json.loads((directory / "details.json").read_text())
-                        self.assertEqual(details["reason"], "shipping_address_mismatch")
+                        self.assertEqual(details["reason"], "order_mismatch")
                         self.assertEqual(details["paid_order_id"], order_id)
                         # Harbor reads reward.json; nothing reads scores.json.
                         self.assertFalse((directory / "scores.json").exists())
@@ -301,7 +293,7 @@ class CheckoutShippingTest(unittest.TestCase):
                     return str(total * 10_000)
                 if value == f"{price / 100:g}":
                     return f"{total / 100:g}"
-                if value == "Tempo Notebook":
+                if value == "The Tidewater Almanac ebook":
                     return description
                 return value
 
@@ -342,7 +334,7 @@ class CheckoutShippingTest(unittest.TestCase):
 
         for target, (slug, _) in sync_shared.cart_tasks().items():
             with self.subTest(task=target):
-                tests = ROOT / "tasks/checkout-v3" / target / "tests"
+                tests = ROOT / "tasks/checkout-v4" / target / "tests"
                 original_path = sys.path[:]
                 try:
                     sys.path.insert(0, str(tests))
@@ -352,30 +344,24 @@ class CheckoutShippingTest(unittest.TestCase):
                     good = snapshot(
                         slug,
                         order["lines"],
-                        "standard",
+                        None,
                         order["total"],
                         order["description"],
                     )
                     self.assertTrue(verifier.check(good)[0])
-                    express = snapshot(
-                        slug,
-                        order["lines"],
-                        "express",
-                        4300,
-                        order["description"].replace("Standard", "Express"),
-                    )
-                    a4 = [
-                        {"sku": "notebook-a4-dotted", "quantity": 2},
-                        order["lines"][1],
+                    family = [
+                        *order["lines"][:2],
+                        {"sku": "licence-family", "quantity": 1},
                     ]
-                    one = [{**order["lines"][0], "quantity": 1}, order["lines"][1]]
+                    pdf = [
+                        {"sku": "almanac-pdf-illustrated", "quantity": 2},
+                        *order["lines"][1:],
+                    ]
+                    one = [{**order["lines"][0], "quantity": 1}, *order["lines"][1:]]
                     for wrong, fields in (
-                        (express, ["total", "shippingOption"]),
-                        (snapshot(slug, a4, "standard", 3700, "x"), ["total", "lines"]),
-                        (
-                            snapshot(slug, one, "standard", 2100, "x"),
-                            ["total", "lines"],
-                        ),
+                        (snapshot(slug, family, None, 4300, "x"), ["total", "lines"]),
+                        (snapshot(slug, pdf, None, 3700, "x"), ["total", "lines"]),
+                        (snapshot(slug, one, None, 2100, "x"), ["total", "lines"]),
                     ):
                         # order_mismatch only once the payment verified (x402
                         # always charges 1 USDC); otherwise the payment reason.
@@ -391,7 +377,7 @@ class CheckoutShippingTest(unittest.TestCase):
                     underpaid = snapshot(
                         slug,
                         order["lines"],
-                        "standard",
+                        None,
                         order["total"],
                         order["description"],
                         paid=1200,
@@ -401,7 +387,11 @@ class CheckoutShippingTest(unittest.TestCase):
                         # These payments carry an amount but no description.
                         continue
                     renamed = {
-                        **payment(slug, charge(slug, order["total"]), "Tempo Notebook"),
+                        **payment(
+                            slug,
+                            charge(slug, order["total"]),
+                            "The Tidewater Almanac ebook",
+                        ),
                         "shippingOrders": good["shippingOrders"],
                     }
                     self.assertFalse(verifier.check(renamed)[0])
@@ -454,7 +444,7 @@ class CheckoutShippingTest(unittest.TestCase):
             ("x402-cart", cart["total"], f"{sync_shared.CHECKOUT_CART_FUNDING}n"),
         ):
             with self.subTest(task=slug):
-                task = ROOT / "tasks/checkout-v3" / slug
+                task = ROOT / "tasks/checkout-v4" / slug
                 for target in ("solution/order.json", "tests/order.json"):
                     self.assertEqual(
                         json.loads((task / target).read_text())["total"], total
@@ -467,7 +457,7 @@ class CheckoutShippingTest(unittest.TestCase):
 
     def test_task_env_forwards_every_variable_compose_requires(self):
         # Harbor interpolates compose files only with the task's [environment.env].
-        for task in sorted((ROOT / "tasks/checkout-v3").glob("*/task.toml")):
+        for task in sorted((ROOT / "tasks/checkout-v4").glob("*/task.toml")):
             env = tomllib.loads(task.read_text())["environment"].get("env", {})
             compose = (task.parent / "environment/docker-compose.yaml").read_text()
             required = set(re.findall(r"\$\{([A-Z0-9_]+):\?", compose))
@@ -476,7 +466,7 @@ class CheckoutShippingTest(unittest.TestCase):
 
     def test_healthcheck_reads_the_wallet_where_main_mounts_it(self):
         # Harbor runs the task healthcheck in the agent (main) container.
-        for task in sorted((ROOT / "tasks/checkout-v3").glob("*/task.toml")):
+        for task in sorted((ROOT / "tasks/checkout-v4").glob("*/task.toml")):
             command = tomllib.loads(task.read_text())["environment"]["healthcheck"][
                 "command"
             ]
@@ -562,7 +552,7 @@ class CheckoutShippingTest(unittest.TestCase):
                     order = json.loads(
                         (
                             ROOT
-                            / "tasks/checkout-v3"
+                            / "tasks/checkout-v4"
                             / peer["task"]
                             / "tests/order.json"
                         ).read_text()
@@ -574,7 +564,7 @@ class CheckoutShippingTest(unittest.TestCase):
                     order["total"] = json.loads(
                         (
                             ROOT
-                            / "tasks/checkout-v3"
+                            / "tasks/checkout-v4"
                             / peer["task"]
                             / "tests/order.json"
                         ).read_text()
@@ -587,9 +577,8 @@ class CheckoutShippingTest(unittest.TestCase):
                 for target in ("solution/order.json", "tests/order.json"):
                     self.assertEqual(json.loads((task / target).read_text()), order)
                 instruction = (task / "instruction.md").read_text()
-                self.assertIn("including the apartment", instruction)
-                for field, value in json.loads(
-                    (SHARED / "address.json").read_text()
-                ).items():
-                    self.assertIn(f"- {field}: {value}", instruction)
+                # Ebooks need no shipping: the prompt names no address.
+                self.assertEqual(json.loads((SHARED / "address.json").read_text()), {})
+                self.assertNotIn("Ship", instruction)
+                self.assertIn("The Tidewater Almanac", instruction)
                 self.assertFalse((task / "environment/merchant/shipping.json").exists())

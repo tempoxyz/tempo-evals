@@ -93,7 +93,7 @@ http.createServer(async (request, response) => {
     }
     try {
       const shippingOrder = shipping.get(request);
-      if (!shippingOrder) return response.writeHead(400).end('Submit a shipping address first');
+      if (!shippingOrder) return response.writeHead(400).end('Create an order first');
       return await withOrderLock(shippingOrder.id, async () => {
         const prior = paidOrder(shippingOrder.id);
         if (prior) return sendPaidOrder(response, prior);

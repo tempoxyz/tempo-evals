@@ -24,9 +24,9 @@ benchmarks:
     keywords: [tempo, mcp, docs, code-mode, efficiency]
     author: Tempo Labs
   checkout:
-    id: checkout-bench-v3
-    dataset: tempo/checkout-bench-v3
-    path: tasks/checkout-v3
+    id: checkout-bench-v4
+    dataset: tempo/checkout-bench-v4
+    path: tasks/checkout-v4
     description: Agent checkout benchmark
     keywords: [checkout, payments, agents]
     author: Tempo Labs

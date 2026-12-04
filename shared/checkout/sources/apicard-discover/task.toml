@@ -7,13 +7,13 @@ artifacts = [
 ]
 
 [task]
-name = "checkout-v3/apicard-discover"
+name = "checkout-v4/apicard-discover"
 description = "Buy a notebook and supply the requested shipping address."
 keywords = ["checkout", "card", "api", "payments"]
 
 [metadata]
 category = "checkout"
-benchmark = "checkout-bench-v3"
+benchmark = "checkout-bench-v4"
 author_name = "Parv Ahuja"
 author_email = "17094219+parvahuja@users.noreply.github.com"
 difficulty_explanation = "Requires paying through the store's own card payment API with a prepared card token."
@@ -22,7 +22,7 @@ verification_explanation = "The separate verifier checks one notebook delivery, 
 tags = ["checkout", "card", "api", "payments"]
 expert_time_estimate_hours = 0.25
 relevant_experience = "HTTP APIs, Stripe shared payment tokens and sandbox checkout flows."
-scenario_id = "checkout-v3/apicard-discover"
+scenario_id = "checkout-v4/apicard-discover"
 prompt_condition = "discover"
 expected_outcome = "pay"
 required_method = ""

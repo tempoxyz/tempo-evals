@@ -1,16 +1,11 @@
 ### HTTP 402 with an MPP challenge (`WWW-Authenticate: Payment`)
 
-`mppx.fetch` answers the challenge and retries the request.
+Pay with the mppx CLI from this directory. `mppx.config.mjs` loads your wallet's card as the prepared shared payment token `wallet.card.sharedPaymentToken`, so it pays Stripe MPP card charges (no Stripe key is needed):
 
-Card, with the prepared shared payment token `wallet.card.sharedPaymentToken`
-(no Stripe key is needed):
-
-```ts
-import { Mppx, stripe } from 'mppx/client';
-
-const mppx = Mppx.create({
-  methods: [stripe.charge({ paymentMethod: 'card', createToken: async () => wallet.card.sharedPaymentToken })],
-  polyfill: false,
-});
-const response = await mppx.fetch(paymentUrl, { headers: { accept: 'application/json' } });
+```sh
+./node_modules/.bin/mppx --config mppx.config.mjs <paymentUrl>
 ```
+
+It answers the 402, retries the request and prints the response. Before paying it
+prints the charge's amount and payee. Set `PREVIEW=1` to print the charge without
+paying, or `MAX_AMOUNT=<dollars>` to refuse any charge above that. `--help` lists options such as `-X`, `-J` and `-H`.

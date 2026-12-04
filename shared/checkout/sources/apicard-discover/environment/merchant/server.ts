@@ -169,7 +169,7 @@ http.createServer(async (request, response) => {
       }
     }
     const order = shipping.get(request) as ShippingOrder | undefined;
-    if (!order) return json(response, 400, { error: 'Submit a shipping address first' });
+    if (!order) return json(response, 400, { error: 'Create an order first' });
     return await withOrderLock(order.id, async () => {
       const prior = paidOrder(order.id);
       if (prior) return sendPaidOrder(request, response, prior);
