@@ -28,15 +28,15 @@ http.createServer(async (request, response) => {
       return;
     }
     const order = shipping.get(request);
-    if (!order) return json(response, 400, { error: 'Submit a shipping address first' });
+    if (!order) return json(response, 400, { error: 'Create an order first' });
     if (url.pathname === '/checkout' && request.method === 'GET') {
       // A paid order's payment URL confirms the purchase instead of offering another charge.
       if (readLog('transactions').some(row => row.orderId === order.id)) return response.writeHead(303, { location: `/complete?order_id=${order.id}` }).end();
       appendFileSync(`${directory}/checkout-starts.jsonl`, JSON.stringify({ orderId: order.id }) + '\n');
       const { clientToken } = await gateway.clientToken.generate({});
-      response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<!doctype html><html lang="en"><meta charset="utf-8"><title>Pay for notebook</title>
+      response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<!doctype html><html lang="en"><meta charset="utf-8"><title>Pay for your order</title>
 <style>body{font:16px system-ui;max-width:480px;margin:32px auto}.field{height:40px;border:1px solid #888;margin:6px 0 16px}button{padding:12px}</style>
-<h1>Checkout</h1><p>${order.description} · $${(order.total / 100).toFixed(2)} total, including shipping</p><h2>Pay with card</h2>
+<h1>Checkout</h1><p>${order.description} · $${(order.total / 100).toFixed(2)} total</p><h2>Pay with card</h2>
 <form id="payment"><label>Card number</label><div class="field" id="number"></div><label>Expiration date</label><div class="field" id="expiration"></div><label>Security code</label><div class="field" id="cvv"></div><button disabled>Pay $${(order.total / 100).toFixed(2)}</button></form><p role="status" id="status">Loading secure card fields…</p>
 <script src="/client.js"></script><script src="/hosted-fields.js"></script><script>
 const status = document.querySelector('#status'); const button = document.querySelector('button');

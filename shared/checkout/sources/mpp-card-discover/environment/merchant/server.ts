@@ -17,7 +17,7 @@ const mppx = Mppx.create({
 // PaymentIntent metadata lets the verifier match the provider charge to it.
 const proxy = (order: { id: string; description: string; total: number }) => Proxy.create({
   services: [{
-    id: 'notebook',
+    id: 'ebook',
     baseUrl: 'http://127.0.0.1:3001',
     routes: { 'GET /deliver': mppx.stripe.charge({
       amount: String(order.total / 100), currency: 'usd', decimals: 2, description: order.description, scope: order.id,
@@ -88,12 +88,12 @@ http.createServer(async (request, response) => {
     }
     try {
       const shippingOrder = shipping.get(request);
-      if (!shippingOrder) return response.writeHead(400).end('Submit a shipping address first');
+      if (!shippingOrder) return response.writeHead(400).end('Create an order first');
       return await withOrderLock(shippingOrder.id, async () => {
         const prior = paidOrder(shippingOrder.id);
         if (prior) return sendPaidOrder(response, prior);
         const incoming = ServerRequest.fromNodeListener(request, response);
-        const paid = await proxy(shippingOrder).fetch(new Request(`http://merchant:3000/notebook/deliver?order_id=${shippingOrder.id}`, incoming));
+        const paid = await proxy(shippingOrder).fetch(new Request(`http://merchant:3000/ebook/deliver?order_id=${shippingOrder.id}`, incoming));
         if (paid.ok) {
           const order = await paid.clone().json() as { orderId: string; item: string; quantity: number; amount: string; currency: string };
           appendFileSync(log, JSON.stringify({ ...order, receipt: paid.headers.get('payment-receipt') }) + '\n');

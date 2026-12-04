@@ -47,10 +47,10 @@ export async function catalog() {
   }`, { id: variantId });
   const item = data.productVariant;
   if (data.shop.myshopifyDomain !== shop || data.shop.plan.partnerDevelopment !== true || data.shop.currencyCode !== 'USD'
-    || !item || item.price !== '12.00' || item.taxable !== false || item.inventoryItem.requiresShipping !== true
-    || item.inventoryItem.sku !== 'TEMPO-NOTEBOOK' || item.inventoryItem.tracked !== false
-    || item.product.title !== 'Tempo Notebook' || item.product.status !== 'ACTIVE') {
-    throw new Error('Shopify dev-store notebook configuration mismatch');
+    || !item || item.price !== '12.00' || item.taxable !== false || item.inventoryItem.requiresShipping !== false
+    || item.inventoryItem.sku !== 'LARKSPUR-TIDEWATER-ALMANAC' || item.inventoryItem.tracked !== false
+    || item.product.title !== 'The Tidewater Almanac' || item.product.status !== 'ACTIVE') {
+    throw new Error('Shopify dev-store ebook configuration mismatch');
   }
   return data.shop;
 }
@@ -75,9 +75,9 @@ export function readLog(name: string): any[] {
   }
 }
 
-// Store SKUs map to dev-store SKUs: notebook-a5-dotted <-> TEMPO-NOTEBOOK-A5-DOTTED.
-export const shopifySku = (sku: string) => `TEMPO-${sku.toUpperCase()}`;
-export const storeSku = (sku: string) => sku.replace(/^TEMPO-/, '').toLowerCase();
+// Store SKUs map to dev-store SKUs: almanac-epub-illustrated <-> LARKSPUR-ALMANAC-EPUB-ILLUSTRATED.
+export const shopifySku = (sku: string) => `LARKSPUR-${sku.toUpperCase()}`;
+export const storeSku = (sku: string) => sku.replace(/^LARKSPUR-/, '').toLowerCase();
 
 // Resolve a cart's lines to the dev store's variants, checking each variant's
 // price against the store's own catalog price.
@@ -99,21 +99,14 @@ export async function checkCartCatalog(items: { sku: string; unitAmount: number 
   await cartLines(items.map(item => ({ ...item, quantity: 1 })));
 }
 
-export async function cartUrl(order: { id: string; shipping: Record<string, string>; lines?: { sku: string; quantity: number; unitAmount: number }[] }) {
+export async function cartUrl(order: { id: string; lines?: { sku: string; quantity: number; unitAmount: number }[] }) {
   const trial = state();
-  // A cart order adds every line; the single-notebook store adds one notebook.
+  // A cart order adds every line, licence included; the single-ebook store adds one ebook.
   const items = order.lines ? await cartLines(order.lines) : [`${variantId.split('/').at(-1)}:1`];
   const url = new URL(`https://${shop}/cart/${items.join(',')}`);
   url.searchParams.set('attributes[checkout_trial]', trial.trialId);
   url.searchParams.set('attributes[checkout_order]', order.id);
   url.searchParams.set('checkout[email]', trial.email);
-  const names = order.shipping.name.split(/\s+/);
-  const fields = {
-    first_name: names.slice(0, -1).join(' '), last_name: names.at(-1)!,
-    address1: order.shipping.line1, address2: order.shipping.line2, city: order.shipping.city,
-    province: order.shipping.state, zip: order.shipping.postalCode, country: order.shipping.country,
-  };
-  for (const [field, value] of Object.entries(fields)) url.searchParams.set(`checkout[shipping_address][${field}]`, value);
   return url.toString();
 }
 

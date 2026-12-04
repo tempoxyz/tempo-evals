@@ -37,7 +37,7 @@ http.createServer(async (request, response) => {
   }
   if (new URL(request.url, 'http://merchant:3000').pathname === '/checkout' && ['GET', 'POST'].includes(request.method)) {
     const shippingOrder = shipping.get(request);
-    if (!shippingOrder) return response.writeHead(400).end('Submit a shipping address first');
+    if (!shippingOrder) return response.writeHead(400).end('Create an order first');
     const orderId = shippingOrder.id;
     const form = new URLSearchParams({
       mode: 'payment',

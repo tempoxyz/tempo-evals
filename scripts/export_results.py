@@ -325,7 +325,7 @@ def checkout_outcome_label(passed: bool, expected: str, details: JsonObject) -> 
 
 
 # Both checkout majors export with checkout telemetry.
-CHECKOUT_PREFIXES = ("checkout-v1/", "checkout-v2/", "checkout-v3/")
+CHECKOUT_PREFIXES = ("checkout-v1/", "checkout-v2/", "checkout-v3/", "checkout-v4/")
 
 
 def read_json(file_path: Path) -> JsonObject | None:

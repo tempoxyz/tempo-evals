@@ -15,7 +15,7 @@ from unittest.mock import patch
 from scripts import sync_shared
 
 ROOT = Path(__file__).resolve().parents[1]
-TASKS = ROOT / "tasks/checkout-v3"
+TASKS = ROOT / "tasks/checkout-v4"
 SOURCES = ROOT / "shared/checkout/sources"
 DECLINE = ROOT / "shared/checkout/decline"
 WALLET = ROOT / "shared/checkout/wallet"
@@ -361,7 +361,7 @@ class CheckoutDeclineTest(unittest.TestCase):
                 self.assertNotEqual(instruction, peer_instruction)
                 metadata = tomllib.loads((target / "task.toml").read_text())
                 peer_metadata = tomllib.loads((peer / "task.toml").read_text())
-                self.assertEqual(metadata["task"]["name"], f"checkout-v3/{task}")
+                self.assertEqual(metadata["task"]["name"], f"checkout-v4/{task}")
                 self.assertIn("decline", metadata["task"]["keywords"])
                 self.assertEqual(
                     {
@@ -379,7 +379,7 @@ class CheckoutDeclineTest(unittest.TestCase):
                         "required_method": directed[slug]["method"],
                         "expected_outcome": "pay",
                         "source_task": slug,
-                        "scenario_id": f"checkout-v3/{task}",
+                        "scenario_id": f"checkout-v4/{task}",
                     },
                 )
                 (collect,) = metadata["verifier"]["collect"]

@@ -92,7 +92,7 @@ SUITES = (
         ),
     ),
     Suite(
-        "tasks/checkout-v3",
+        "tasks/checkout-v4",
         (
             "README.md",
             "instruction.md",

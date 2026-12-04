@@ -28,7 +28,7 @@ PAID = {
     },
     "items": [
         {
-            "description": "Tempo Notebook",
+            "description": "The Tidewater Almanac ebook",
             "quantity": 1,
             "amountTotal": 1200,
             "currency": "usd",

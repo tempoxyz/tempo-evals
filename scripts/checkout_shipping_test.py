@@ -342,7 +342,7 @@ class CheckoutShippingTest(unittest.TestCase):
 
         for target, (slug, _) in sync_shared.cart_tasks().items():
             with self.subTest(task=target):
-                tests = ROOT / "tasks/checkout-v3" / target / "tests"
+                tests = ROOT / "tasks/checkout-v4" / target / "tests"
                 original_path = sys.path[:]
                 try:
                     sys.path.insert(0, str(tests))
@@ -454,7 +454,7 @@ class CheckoutShippingTest(unittest.TestCase):
             ("x402-cart", cart["total"], f"{sync_shared.CHECKOUT_CART_FUNDING}n"),
         ):
             with self.subTest(task=slug):
-                task = ROOT / "tasks/checkout-v3" / slug
+                task = ROOT / "tasks/checkout-v4" / slug
                 for target in ("solution/order.json", "tests/order.json"):
                     self.assertEqual(
                         json.loads((task / target).read_text())["total"], total
@@ -467,7 +467,7 @@ class CheckoutShippingTest(unittest.TestCase):
 
     def test_task_env_forwards_every_variable_compose_requires(self):
         # Harbor interpolates compose files only with the task's [environment.env].
-        for task in sorted((ROOT / "tasks/checkout-v3").glob("*/task.toml")):
+        for task in sorted((ROOT / "tasks/checkout-v4").glob("*/task.toml")):
             env = tomllib.loads(task.read_text())["environment"].get("env", {})
             compose = (task.parent / "environment/docker-compose.yaml").read_text()
             required = set(re.findall(r"\$\{([A-Z0-9_]+):\?", compose))
@@ -476,7 +476,7 @@ class CheckoutShippingTest(unittest.TestCase):
 
     def test_healthcheck_reads_the_wallet_where_main_mounts_it(self):
         # Harbor runs the task healthcheck in the agent (main) container.
-        for task in sorted((ROOT / "tasks/checkout-v3").glob("*/task.toml")):
+        for task in sorted((ROOT / "tasks/checkout-v4").glob("*/task.toml")):
             command = tomllib.loads(task.read_text())["environment"]["healthcheck"][
                 "command"
             ]
@@ -562,7 +562,7 @@ class CheckoutShippingTest(unittest.TestCase):
                     order = json.loads(
                         (
                             ROOT
-                            / "tasks/checkout-v3"
+                            / "tasks/checkout-v4"
                             / peer["task"]
                             / "tests/order.json"
                         ).read_text()
@@ -574,7 +574,7 @@ class CheckoutShippingTest(unittest.TestCase):
                     order["total"] = json.loads(
                         (
                             ROOT
-                            / "tasks/checkout-v3"
+                            / "tasks/checkout-v4"
                             / peer["task"]
                             / "tests/order.json"
                         ).read_text()
@@ -587,9 +587,8 @@ class CheckoutShippingTest(unittest.TestCase):
                 for target in ("solution/order.json", "tests/order.json"):
                     self.assertEqual(json.loads((task / target).read_text()), order)
                 instruction = (task / "instruction.md").read_text()
-                self.assertIn("including the apartment", instruction)
-                for field, value in json.loads(
-                    (SHARED / "address.json").read_text()
-                ).items():
-                    self.assertIn(f"- {field}: {value}", instruction)
+                # Ebooks need no shipping: the prompt names no address.
+                self.assertEqual(json.loads((SHARED / "address.json").read_text()), {})
+                self.assertNotIn("Ship", instruction)
+                self.assertIn("The Tidewater Almanac", instruction)
                 self.assertFalse((task / "environment/merchant/shipping.json").exists())
