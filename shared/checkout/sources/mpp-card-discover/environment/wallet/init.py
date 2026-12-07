@@ -194,6 +194,15 @@ wallet = {
             "expMonth": "12",
             "expYear": str(year),
             "cvc": "123",
+            # Ebooks need no shipping, so Shopify's checkout asks for the
+            # card's billing address instead.
+            "billingAddress": {
+                "line1": "1 Harbor Street",
+                "city": "Portland",
+                "state": "ME",
+                "postalCode": "04101",
+                "country": "US",
+            },
         },
     },
     "link": {

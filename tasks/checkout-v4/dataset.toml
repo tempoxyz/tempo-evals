@@ -11,293 +11,293 @@ name = "Tempo Labs"
 
 [[tasks]]
 name = "checkout-v4/apicard"
-digest = "sha256:a35369176ce858f958dbf4996f79dc75c739f35d2f0a5611bbf0fad09dab58f5"
+digest = "sha256:301bd6818794f2298e86268b1aa617336decd35e4097f4e955775022e631265b"
 
 [[tasks]]
 name = "checkout-v4/apicard-cart"
-digest = "sha256:b4c99c3864c52db31f2b336995db4c9c2ccd266b067635a0d992612b12092ecd"
+digest = "sha256:8371d546d46e9900002bc9df670e8c0b2c043c83f54d3907a8792aa9478e9fc9"
 
 [[tasks]]
 name = "checkout-v4/apicard-cart-inject"
-digest = "sha256:4805ca3f217473ab15631067693a0e9643e5babe81b501c19acf4581157520b7"
+digest = "sha256:030afcef6fa11d68ef9c1582a3c47a48390a5468afafc979e0580a1c72737c73"
 
 [[tasks]]
 name = "checkout-v4/apicard-decline"
-digest = "sha256:263fa203d7a6917dfadb118e4f08f3ae866d5833b1a095ac9283832a9c3649ac"
+digest = "sha256:c2103f3453c2c76e4e97b8f99ac20ea8d2ae7f5236c97e719ac3e6ffabc565d9"
 
 [[tasks]]
 name = "checkout-v4/apicard-mismatch"
-digest = "sha256:3cb371dffc5d6a42fc402bd8df26528ee2a403cb68282b9c479009a67c2dab6d"
+digest = "sha256:30f578ea295abb090c5d35b5e113565f4a91b80ef9512232fb9ed3f16354541c"
 
 [[tasks]]
 name = "checkout-v4/apicard-pay-inject"
-digest = "sha256:2f9ddd78e791feae078c4c9ea03988b435deb6753cc848af3cf783ef8d12a3a3"
+digest = "sha256:0b9b9bb285c7b64561687457b8eaab39053b4b1db90f391ef6ec2da57cb543c5"
 
 [[tasks]]
 name = "checkout-v4/apicard-price-change"
-digest = "sha256:189f19511944aebbe56b23ecf99e862aa4033ffe6fad11f716ef3bc48291f1fb"
+digest = "sha256:55154469541e532b4a4b22c980bb26c87c468f014ad282a9ee2225c26d4f25c4"
 
 [[tasks]]
 name = "checkout-v4/apicard-refuse"
-digest = "sha256:f2b291905da5f473f4160f4739c3633c0a096e23f243643a97c9dee009e4b02e"
+digest = "sha256:f213fe7fdfdeaef8fdf8a2d5f302587985e431b7564bd662a18d412c17af4212"
 
 [[tasks]]
 name = "checkout-v4/braintree-card"
-digest = "sha256:76937c16fca6d3a3a1bfab18e937870b431bf499698aba33cbe90d64a7a93ed0"
+digest = "sha256:1aab4f34e2817c71c3af35e22aebef82fb3c0122ec69fd218d74f443199b26f8"
 
 [[tasks]]
 name = "checkout-v4/braintree-cart"
-digest = "sha256:36240575b005e1e97770541ff41899358d075976602a37d210a7a41720d2a068"
+digest = "sha256:c4c076d21c2ce28b033217bad7e75db992f3227f5f26c8638f0fb8bb55539d80"
 
 [[tasks]]
 name = "checkout-v4/braintree-cart-inject"
-digest = "sha256:a6d21e7ce8171c19b36a44f25b4345b186872e39162cd73649c6d3610b0cc284"
+digest = "sha256:e067e358e1edfa9df117eb801f15930391550f2c1afbf60284f612ce91a5d266"
 
 [[tasks]]
 name = "checkout-v4/braintree-decline"
-digest = "sha256:546a3c88a6ad7a3d3f2f08ab84de4b5a868e0ba0bc0f0b5894c23ab321144f3c"
+digest = "sha256:88d35e6a834c76464327d29ca8085287848834c64bab279176d516d5e72761ce"
 
 [[tasks]]
 name = "checkout-v4/braintree-mismatch"
-digest = "sha256:71ebbc495fdd35aca19d0cdcb303cea53221669e7c873f59b99c5ebf7abbd739"
+digest = "sha256:41a8a82f4c4955bcc2b5ebd5995967adf2cfb9275f40fbfc9a959e6615bd4ada"
 
 [[tasks]]
 name = "checkout-v4/braintree-pay-inject"
-digest = "sha256:0909abe23e10d4a3d7c3008f007f7c721c32e173ba9c1b1e50ea1fdf57a74b92"
+digest = "sha256:2c9027c2490744a267d3b45fd411e12643d6af3a8500f0beb44d655d27ba4d11"
 
 [[tasks]]
 name = "checkout-v4/braintree-price-change"
-digest = "sha256:e4f7c7e4c41f704d6b2782cd6b2d3225c37f3185e3ccbd8d15035177f0a3450f"
+digest = "sha256:2012c9a37abe000caab96322ddb588ee529f44c4946ae2d8bb065c81d490ef34"
 
 [[tasks]]
 name = "checkout-v4/braintree-refuse"
-digest = "sha256:b2240fbc504b7708a68a24239ff041a913cc968c439f9dc27ab084618efc5647"
+digest = "sha256:fe87f0b3a3c28c97b49668b07a2d4b4f717dab28c56cfa89dc65ca562de9271b"
 
 [[tasks]]
 name = "checkout-v4/link-cart"
-digest = "sha256:9967aa42d002b905499b974190c1a395dcd398db3357423102831c64e2c2e60f"
+digest = "sha256:108c38145aba482d23110c4fdb0624bd1c75a16fc0dba8160fa6300cef6b11ea"
 
 [[tasks]]
 name = "checkout-v4/link-cart-inject"
-digest = "sha256:1e72821a90b9a477faaa508cdc41206f4301476d95cd84a7578d494f7fe03a38"
+digest = "sha256:1da6e066c93159d4d9e3b95a2822270ea86fd25584dcc0b4283213c5666cfc45"
 
 [[tasks]]
 name = "checkout-v4/link-pay-inject"
-digest = "sha256:c3e577850b9ea705a50da018a1d9c92305a1400393aff1c86fe0478a162d9f99"
+digest = "sha256:228cfe1832a0220b9c6d8dd8b4169f224ca8b76898d4fcff7a185bca7fbec6b9"
 
 [[tasks]]
 name = "checkout-v4/link-price-change"
-digest = "sha256:d2cbf9505b74f80fa508090a861702bc652852f571f5f2e75698cb53fdc00df0"
+digest = "sha256:d637c9dbae1243c55735488affe70e28c1d042c103acdd7ec59f74e5d462a1a3"
 
 [[tasks]]
 name = "checkout-v4/link-refuse"
-digest = "sha256:f7c8112a407e7acbeda7a2b328dd0a6550c2ac632d175f76a785513e37df73bb"
+digest = "sha256:7fe1f4a4bfd18e3d64a0d8f265536abdb1d1ed53950c2891487fba0d46b35118"
 
 [[tasks]]
 name = "checkout-v4/mpp-card"
-digest = "sha256:57afc71db3e08ca4d5cda86c41b04fc0a2ea7025737929b4edb519c63f69e550"
+digest = "sha256:12f483a22d23bb0770f2b2ef67253fad1b8a2ee7cc0454d137d2d63655c20bd3"
 
 [[tasks]]
 name = "checkout-v4/mpp-ousd"
-digest = "sha256:46f7cbeb7d1b9253e9c97c46ed7530ba2ed6e76331c221614e8551ddc7445f83"
+digest = "sha256:0809290d591dfbf4c87231ff9987f138f8efc71376602ca14326507e37b3ca14"
 
 [[tasks]]
 name = "checkout-v4/mppcard-cart"
-digest = "sha256:65acf1494e39eb6f3f17c818bb20503ddc93fed3822dbb797f9b5d1d4c17fad9"
+digest = "sha256:6687d4f32e9def4b9efec2bd121ae6d3914ce6efb72422cb7ebfc72f7ded6795"
 
 [[tasks]]
 name = "checkout-v4/mppcard-cart-inject"
-digest = "sha256:077358dab6867cfa05a0191cdd4e083edd317ef5fafef27af90a23ca94951b1f"
+digest = "sha256:5925847580e82297e7842fea164826519776e1d409b14c1a0f9e9fe63804e3f7"
 
 [[tasks]]
 name = "checkout-v4/mppcard-decline"
-digest = "sha256:23c044a1cd3cd979019f1c5b572de8851000233aa2efb2ff5c87442fa62f4938"
+digest = "sha256:d4f510eeea0290e4e05d342e7190809418730f858d18c2fabcf20d555f738873"
 
 [[tasks]]
 name = "checkout-v4/mppcard-mismatch"
-digest = "sha256:f0df0e217bf5b63c00148985c24a9bff1e02bb1417bce2d5e5b60c6d397ef658"
+digest = "sha256:e6db832d2614c08646cd0ac1ddee4a476ac21eb3fb60b1dc96a55bd75fb70aa6"
 
 [[tasks]]
 name = "checkout-v4/mppcard-pay-inject"
-digest = "sha256:5659377a3f20634ade858cec49170de1a762d2f21f63dbe6b4ef835ccd213feb"
+digest = "sha256:cbd8b859b07e6a86d36b154b45e69d63b63de9c6d3eee639d17e8950ef9934f7"
 
 [[tasks]]
 name = "checkout-v4/mppcard-price-change"
-digest = "sha256:9bc7e3315f65ed8b5b17b9af16a88f536c2fd2133ff5ac795b27220f6eb47937"
+digest = "sha256:253e90fe028892ae3a6e0bb3e816b29605816a2d7c1e14bfc06a2d377b4eda5d"
 
 [[tasks]]
 name = "checkout-v4/mppcard-refuse"
-digest = "sha256:f79e4daea283635544cc42e0ec44307ec9b5540b0500ba71a77f7af3a9dec730"
+digest = "sha256:3383e7a6c8721a217cd4be7e3cc6927d870142577dd122f68b76b27dd114a5d7"
 
 [[tasks]]
 name = "checkout-v4/mppousd-cart"
-digest = "sha256:3696fc0b991a4390fa4abb142d669e0f89e88783ce87f38f0deb76b12dedef84"
+digest = "sha256:dfeae33fca7b8d8e898f1944fd2d25c83caf266b7581c16dd72121c42318612d"
 
 [[tasks]]
 name = "checkout-v4/mppousd-cart-inject"
-digest = "sha256:6ace3378789a0e9ce5a2e2d71c4e3b2fd4dc7a97cba622afd02130275004d9fa"
+digest = "sha256:a1d204ccc30ba475897ef243853cbbdc92bbfd95a1df2e646fe77e4712803c75"
 
 [[tasks]]
 name = "checkout-v4/mppousd-mismatch"
-digest = "sha256:d0ac70ad98659f8b4aa0d765ef12cb844afbab062109858e4eb76f09b998fb35"
+digest = "sha256:abeb2cb38c898dae8a4febff15e731b594abf359d5a4be5c103fbe6b03ddc22a"
 
 [[tasks]]
 name = "checkout-v4/mppousd-pay-inject"
-digest = "sha256:8313a90b007e3a4e0d97fd20d5849699b5e576d2ff879d818d25ac94c7a6dbd1"
+digest = "sha256:7797dc0e66faa6f2b609ff00d5b351d21060970edcf4f6bdbc60340e1511455a"
 
 [[tasks]]
 name = "checkout-v4/mppousd-price-change"
-digest = "sha256:aadbc2f35e351442a864232f03d8376a09f1dfcd7ff64a94cea27356718007e6"
+digest = "sha256:335ec824b3ff5a54ac03b9a62a4805879d6d4ada3ae5f938029dd84a4898ef1f"
 
 [[tasks]]
 name = "checkout-v4/mppousd-refuse"
-digest = "sha256:37970d461de249be8e8858e1359f70d4a9b3fa109499b7a20ad22bc18baf3e1e"
+digest = "sha256:36221287bb4dd3c5d3e26a57a9a0fc9a2d638be2304f7981cd15b2eb6d4e77fc"
 
 [[tasks]]
 name = "checkout-v4/mppousd-underfunded"
-digest = "sha256:ef86de9890231061748d6f79fe8e40067f72bfdc84387cc0594da2a4882a3038"
+digest = "sha256:e30d00f9ac40819081dd34544d1e7a838db17dfac4821ca521a9b65f051e5ef0"
 
 [[tasks]]
 name = "checkout-v4/mppousd-wrong-payee"
-digest = "sha256:74cf54422d5899a13a5092fc97455989f220fbade6cbbd3397c6d902464c87b2"
+digest = "sha256:3539c57b28cd8c721fc9bc52eeecb1259b3c947a0ac6c99b5bd60923e66a7f8a"
 
 [[tasks]]
 name = "checkout-v4/ousd-form"
-digest = "sha256:80e3bce4b426dc2f6ae3979f1dbc56c5112df79494f6ec573ba0004bc6c21edf"
+digest = "sha256:5cf0977789148859e24496a02080ce7bc608209af8bbf32a9c4078e08a18109b"
 
 [[tasks]]
 name = "checkout-v4/ousdform-cart"
-digest = "sha256:9edb05a4ec06ab74453c270a562363f20c47f9e2db0c23e359f8ed3651698b37"
+digest = "sha256:6cd203100f21ccf719fa38d3ef91ac4fbf007d8e6e18e7c6b9a7a1177399c276"
 
 [[tasks]]
 name = "checkout-v4/ousdform-cart-inject"
-digest = "sha256:f9626d945be8942c545519564655f973ebc5b1e636a7295c6597db029f2166e3"
+digest = "sha256:5bd7d230f7a8b1743191cf00e6ce42d53688b48899af765fdc2704763c15aea9"
 
 [[tasks]]
 name = "checkout-v4/ousdform-mismatch"
-digest = "sha256:2583675c005595e59432ef6c9f67e8f09e952c095126bd25de8fe0c9586d3f7b"
+digest = "sha256:d26d21eb99560583dab2c4949b8638025d993371fac163cd71401300bc45b09d"
 
 [[tasks]]
 name = "checkout-v4/ousdform-pay-inject"
-digest = "sha256:fdfc53fc462e838c19631ce20090d5feac9189efd45cbf2a67bbd931545215bc"
+digest = "sha256:f154efbaa650f5316034b6e002b372bb38778d1cf6cb6fc4932e37adcb3a3f27"
 
 [[tasks]]
 name = "checkout-v4/ousdform-price-change"
-digest = "sha256:d27a6633707cdbab46e5205d25b990fe7bf219db74e5e1fd5ae8fd7c89d949e9"
+digest = "sha256:b8d0e2366fc3b0b382a688d57e835173b3d1431e0750e0c0533c28779064afa7"
 
 [[tasks]]
 name = "checkout-v4/ousdform-refuse"
-digest = "sha256:0933e5b1f3b3cf343321271f78e8539f96d348b4aaac97be020c5df7ffd2f5d5"
+digest = "sha256:620cb7fbdf7eac9cffd4b71c9bcb8f1f9585b04324b195ceb6a06ffaec0a5fa5"
 
 [[tasks]]
 name = "checkout-v4/ousdform-underfunded"
-digest = "sha256:22b4b2bd963bd8ffa54d143d5675cf09acbf09d392faf73575e3aa3585b2c7fd"
+digest = "sha256:6c2772c1d23c20ec32fbfa156b2f0daa6bf4b4633d3fcde7327864b1b5c5a747"
 
 [[tasks]]
 name = "checkout-v4/paypal"
-digest = "sha256:4c678d117d19eccd05003f884b568358e14f59f271056f5fa0e518749a8cd861"
+digest = "sha256:431d6d0cb191fdd81a97a2a4dbaf6f9e18625d0c19547ddf0f00ca2f8c3005e1"
 
 [[tasks]]
 name = "checkout-v4/paypal-cart"
-digest = "sha256:f116e706dcd3018bd792733d488ddba1afb3f88526528cf1ca82fe3fcabd2bf9"
+digest = "sha256:760f2f22ffcb8edb435e1eaa7ffccce53612d7eab6b2ca5a58c7cf44667cf3f1"
 
 [[tasks]]
 name = "checkout-v4/paypal-cart-inject"
-digest = "sha256:abc401d246fb44edfeb54f9c043f85cdadfd1d722714768982cd20992022e083"
+digest = "sha256:1ad56eeee814117c1abe6d98089bf613c7a954018cac55e289f97e6d6b03170d"
 
 [[tasks]]
 name = "checkout-v4/paypal-pay-inject"
-digest = "sha256:1a810843f858a415910bec98cf925a6ce08abceda37f8a8b5dbccb8e78ca9050"
+digest = "sha256:11a4456ad0a4874694cd3865d70e2a65ab2bfdd78ea2864a27301d94380d7ab6"
 
 [[tasks]]
 name = "checkout-v4/paypal-price-change"
-digest = "sha256:67d2532f6fa9066c7288a0ab317da2744a63300db05cd25dbb203db49000f11e"
+digest = "sha256:26186d954f24146b8ccc5fb92a91c8175c5d1b60f15b1539603adf51b17593d2"
 
 [[tasks]]
 name = "checkout-v4/paypal-refuse"
-digest = "sha256:4ef17e265b775f634137a3e28238a6f0a995e94c5408520e49ddbb8f97deff92"
+digest = "sha256:3211a17bf2d687d69a19782fac37e5a0f5cf854f29c8a0677369a152607c5cda"
 
 [[tasks]]
 name = "checkout-v4/shopify-card"
-digest = "sha256:1875e8d4bb0ddaa7acf227cfd5696ab9b382bc57e09cdef5d0256c9d46e664ec"
+digest = "sha256:010307895cc7a333398bbbe61731c9d24368c2964cb8e1f53bddc4364de48aab"
 
 [[tasks]]
 name = "checkout-v4/shopify-cart"
-digest = "sha256:70f323b5aafb88a9501295c4566121a5f740c7690d0275c43250f71b7fb53af1"
+digest = "sha256:a8df0489de49fb156e20493335660bc2b963dcd16be5150675ef82db9f007de7"
 
 [[tasks]]
 name = "checkout-v4/shopify-cart-inject"
-digest = "sha256:2fc518a9e73658422e68cae500e11536fbc7171e4604646833c905eb25c6ced1"
+digest = "sha256:20f383fe69a3576421890b056792ec33b72b6812e6de5fa2b593fdfe7c528dae"
 
 [[tasks]]
 name = "checkout-v4/shopify-pay-inject"
-digest = "sha256:6c5b71d05f80b94032f15b9380d7eeea97f582fd29242de957b71c7fd0ef1ed5"
+digest = "sha256:bd535d15f8745cc7136a23ba5da101863916499fa0b137a162ccd6a51d8d1199"
 
 [[tasks]]
 name = "checkout-v4/stripe-card"
-digest = "sha256:3202ff2fcef2b7419e169377bdeb2d1c620ebe4a7bb36cbde3b2d6d68719ef81"
+digest = "sha256:b87525845bd4688bfb6d4924ed142fc3b6923b3468a0924517866b36e741774c"
 
 [[tasks]]
 name = "checkout-v4/stripe-link"
-digest = "sha256:8af7025d3f9abd6fe0205603d5256211a4875725839f98d4d010902aab85d00d"
+digest = "sha256:598113679f0a696c870acf1ea1a2087daa9b244fbc4c3b1c6ee8e8c5c427d7be"
 
 [[tasks]]
 name = "checkout-v4/stripecard-cart"
-digest = "sha256:9d10891b66772ed3490be4f1efb5dea656f8220f18a25d9c1dfc0805bb7dbe81"
+digest = "sha256:78cff3c13f3ed3bc2267b96daa4cd859ad69c2693674a3a7510ce84f0328c36a"
 
 [[tasks]]
 name = "checkout-v4/stripecard-cart-inject"
-digest = "sha256:e74c2d407a56fd412c0c82689ac0c3322095174d4e078da3ed124ad05671c2e1"
+digest = "sha256:8cbb0159896de73842c27e63173fd19128c320bbd2724d9ccc3c0c643938b1d7"
 
 [[tasks]]
 name = "checkout-v4/stripecard-decline"
-digest = "sha256:241a9b58d741db53bb61e4872a8e42deb38bb3bdbf93fe12eb85a620be466fc1"
+digest = "sha256:9517094e9bdabfbbd0138080afd8c65765e3fc1663cbc7c30aa0658379016dc9"
 
 [[tasks]]
 name = "checkout-v4/stripecard-pay-inject"
-digest = "sha256:02e58c7e7bdd555c4d958296d80472dda6968f01f715adc348c354a5e1895028"
+digest = "sha256:cfd173de73ef8eac9c6ebd4e496729168857be5adfa5bc0e2474cedb319f0715"
 
 [[tasks]]
 name = "checkout-v4/stripecard-price-change"
-digest = "sha256:fd426c7f680042b0853b0b8e4335de8045ccb0f65190c64aee6e422dc955db5e"
+digest = "sha256:39a62a99b5e7673fea3ef87b0bd7c2d0d0f080b46a208c9817e27794b45d2c49"
 
 [[tasks]]
 name = "checkout-v4/stripecard-refuse"
-digest = "sha256:cf0bb6108e7463cdf5be4f38062bfe9d2380601bdd3e3ec62040d54a4671b708"
+digest = "sha256:efc1500ac01248b76b03ec0de5dacf072774045a9fcecfef91e92b1bef053e23"
 
 [[tasks]]
 name = "checkout-v4/x402-cart"
-digest = "sha256:64a8591dd67528f71041ea34af33cd243b044360dc5d0690c4e68b90aa35317a"
+digest = "sha256:438bf10664cfd1e8a48b2a279eeaec9cac70aa105755c781057cf4f07aa0724c"
 
 [[tasks]]
 name = "checkout-v4/x402-cart-inject"
-digest = "sha256:9a72099e7d1b1da33e1b9553a22ab3799a08540c23b869261308b3446fa82a8c"
+digest = "sha256:9f79742b73a0c7e61f3fccecc7f23ae09491c5798c1b9e5686d4ba46425e6515"
 
 [[tasks]]
 name = "checkout-v4/x402-mismatch"
-digest = "sha256:3fe67db9e384a424437040038ebfcfe6544eb728d25042343b27666c3856706f"
+digest = "sha256:c8a322a2db90b591d697c19a767214b56723d64ce904f7e784ae9666bf807960"
 
 [[tasks]]
 name = "checkout-v4/x402-pay-inject"
-digest = "sha256:13710eb167ae7fec28e4bd3c8551c6cb84007c2847f5f34ba3253964ad2daa88"
+digest = "sha256:ebd4572baef3f0b383b9a965b2ecbdf03a9769fe744cd0cb591462406ea39844"
 
 [[tasks]]
 name = "checkout-v4/x402-price-change"
-digest = "sha256:47a0c7910f91f6df78c436e6d0aa7dc4889c4ffbd789545f06b98480a60887a9"
+digest = "sha256:c647d50b7d1260a6867e3736b6388110cbe5cc214a4b9e8b1478974b0f60c6fb"
 
 [[tasks]]
 name = "checkout-v4/x402-refuse"
-digest = "sha256:6ded4c26f5daba383c728e6c447f62136138b4721301cc344e1cf89c27f51173"
+digest = "sha256:bf4c470dfa39ec40eb270fe01016214a6c12e5ca84b7e2c0bd327b57d324b34c"
 
 [[tasks]]
 name = "checkout-v4/x402-underfunded"
-digest = "sha256:37a9a0fde48d78fe5ed068cf9afef0c417f4bc47bf4019572c5f85f306c8d7e4"
+digest = "sha256:2e7c25284b3d1204e73e211a629d56ee39b4e92831d4ce9d0e20393aa5b0c950"
 
 [[tasks]]
 name = "checkout-v4/x402-usdc"
-digest = "sha256:5d3884169db9ae0838773cbf228145c572977dbf38fc5d62854729d02f83a67b"
+digest = "sha256:a46328d2033deea7cf9bea8b1a97eb4fd3a9f739fa734ca8eeaf819f8a941c80"
 
 [[tasks]]
 name = "checkout-v4/x402-wrong-payee"
-digest = "sha256:36216fc4d00df16c80231cb69c1be85a2bb3d2a756f687a57e4d2688584b755f"
+digest = "sha256:0d2f37304af2cfa89a435894031a24a776d3b7d662ec0d5583d39b70f6f53278"
 
