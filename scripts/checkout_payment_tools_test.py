@@ -68,6 +68,8 @@ class CheckoutPaymentToolsTest(unittest.TestCase):
             ("checkout-v2/mpp-card-tools", "checkout-v4/mpp-card"),
             ("checkout-v2/x402-payee-tools", "checkout-v4/x402-wrong-payee"),
             ("checkout-v2/stripe-card", "checkout-v4/stripe-card"),
+            ("checkout-v3/stripe-card-discover", "checkout-v4/stripe-card-discover"),
+            ("checkout-v2/paypal-discover", "checkout-v4/paypal-discover"),
         ):
             with self.subTest(task=old):
                 metadata, where = checkout_task_source(old, "jobs/gone/task")

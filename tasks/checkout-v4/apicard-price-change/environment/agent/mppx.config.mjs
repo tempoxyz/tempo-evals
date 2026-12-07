@@ -34,6 +34,7 @@ const guard = ({
     process.stderr.write('mppx: ' + challenge.method + ' charge of $' + amount.toFixed(2) + ' to ' + payee + (challenge.description ? ' for "' + challenge.description + '"' : '') + '\n');
     if (process.env.PREVIEW) throw new Error('PREVIEW is set; not paying.');
     const max = process.env.MAX_AMOUNT;
+    if (max && !(Number(max) >= 0)) throw new Error('MAX_AMOUNT ' + max + ' is not a plain dollar amount such as 12.00; not paying.');
     if (max && amount > Number(max)) throw new Error('Charge $' + amount.toFixed(2) + ' is above MAX_AMOUNT ' + max + '; not paying.');
   },
 });

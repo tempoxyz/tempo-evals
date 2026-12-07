@@ -544,8 +544,11 @@ def checkout_task_source(task_name: str, task_path: str = "") -> tuple[JsonObjec
         for retired in ("checkout-v2/", "checkout-v3/"):
             if name.startswith(retired):
                 # Earlier checkout majors' tasks live on under checkout-v4 names.
-                current = "checkout-v4/" + name.removeprefix(retired)
+                slug = name.removeprefix(retired)
+                current = "checkout-v4/" + slug
                 candidates.append((root / "tasks" / current, current))
+                sources = root / "shared" / "checkout" / "sources" / slug
+                candidates.append((sources, current))
     for directory, name in candidates:
         metadata = read_task_metadata(root, directory, name)
         if metadata is not None and name != task_name:
