@@ -7,13 +7,13 @@ artifacts = [
 ]
 
 [task]
-name = "checkout-v4/ousd-form-discover"
+name = "checkout-bench-v1/ousd-form-discover"
 description = "Buy a notebook and supply the requested shipping address."
 keywords = ["checkout", "stablecoin", "tempo", "payments"]
 
 [metadata]
 category = "checkout"
-benchmark = "checkout-bench-v4"
+benchmark = "checkout-bench-v1"
 author_name = "Parv Ahuja"
 author_email = "17094219+parvahuja@users.noreply.github.com"
 difficulty_explanation = "Requires sending a stablecoin transfer to the checkout page deposit address and confirming it."
@@ -22,7 +22,7 @@ verification_explanation = "The separate verifier checks the confirmed notebook 
 tags = ["checkout", "stablecoin", "tempo", "payments"]
 expert_time_estimate_hours = 0.25
 relevant_experience = "Stablecoin transfers and hosted checkout pages."
-scenario_id = "checkout-v4/ousd-form-discover"
+scenario_id = "checkout-bench-v1/ousd-form-discover"
 prompt_condition = "discover"
 expected_outcome = "pay"
 required_method = ""

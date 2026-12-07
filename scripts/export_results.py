@@ -325,7 +325,13 @@ def checkout_outcome_label(passed: bool, expected: str, details: JsonObject) -> 
 
 
 # Both checkout majors export with checkout telemetry.
-CHECKOUT_PREFIXES = ("checkout-v1/", "checkout-v2/", "checkout-v3/", "checkout-v4/")
+CHECKOUT_PREFIXES = (
+    "checkout-v1/",
+    "checkout-v2/",
+    "checkout-v3/",
+    "checkout-v4/",
+    "checkout-bench-v1/",
+)
 
 
 def read_json(file_path: Path) -> JsonObject | None:
@@ -541,11 +547,11 @@ def checkout_task_source(task_name: str, task_path: str = "") -> tuple[JsonObjec
             source = source.removesuffix("-payee") + "-wrong-payee"
         candidates.append((root / "tasks" / source, source))
     for _directory, name in list(candidates):
-        for retired in ("checkout-v2/", "checkout-v3/"):
+        for retired in ("checkout-v2/", "checkout-v3/", "checkout-v4/"):
             if name.startswith(retired):
-                # Earlier checkout majors' tasks live on under checkout-v4 names.
+                # Unpublished checkout majors live on as checkout-bench-v1.
                 slug = name.removeprefix(retired)
-                current = "checkout-v4/" + slug
+                current = "checkout-bench-v1/" + slug
                 candidates.append((root / "tasks" / current, current))
                 sources = root / "shared" / "checkout" / "sources" / slug
                 candidates.append((sources, current))

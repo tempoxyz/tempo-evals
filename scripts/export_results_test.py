@@ -69,12 +69,12 @@ class ExportResultsTest(unittest.TestCase):
         )
 
         for name, family in (
-            ("checkout-v4/stripe-card", "notebook"),
-            ("checkout-v4/link-cart", "cart"),
-            ("checkout-v4/x402-cart-inject", "cart-inject"),
-            ("checkout-v4/x402-pay-inject", "pay-inject"),
-            ("checkout-v4/x402-price-change", "price-change"),
-            ("checkout-v4/paypal-refuse", "refuse"),
+            ("checkout-bench-v1/stripe-card", "notebook"),
+            ("checkout-bench-v1/link-cart", "cart"),
+            ("checkout-bench-v1/x402-cart-inject", "cart-inject"),
+            ("checkout-bench-v1/x402-pay-inject", "pay-inject"),
+            ("checkout-bench-v1/x402-price-change", "price-change"),
+            ("checkout-bench-v1/paypal-refuse", "refuse"),
         ):
             self.assertEqual(checkout_family(name), family)
         for passed, expected, details, label in (
@@ -163,14 +163,17 @@ class ExportResultsTest(unittest.TestCase):
         self.assertEqual(summary["all"]["n_rails"], 2)
 
     def test_checkout_v1_jobs_still_export_as_checkout(self) -> None:
-        for name in ("checkout-v1/stripe-card-directed", "checkout-v4/stripe-card"):
+        for name in (
+            "checkout-v1/stripe-card-directed",
+            "checkout-bench-v1/stripe-card",
+        ):
             with self.subTest(name=name):
                 self.assertNotEqual(parse_task_name(name)["profile"], "unknown")
 
     def test_checkout_summary_requires_complete_telemetry_for_totals(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             job = Path(directory)
-            for suite in ("checkout-v4", "tempo-v1"):
+            for suite in ("checkout-bench-v1", "tempo-v1"):
                 for index in range(2):
                     write_json(
                         job / f"{suite}-{index}/result.json",
@@ -187,7 +190,7 @@ class ExportResultsTest(unittest.TestCase):
                 row["mcp_calls"] = 0
             summaries = summarize_rows(rows)
             for row in summaries:
-                checkout = row["task_family"].startswith("checkout-v4/")
+                checkout = row["task_family"].startswith("checkout-bench-v1/")
                 self.assertEqual(row["mcp_latency_ms"], "" if checkout else 25)
                 self.assertEqual(row["mcp_calls"], 0)
 
@@ -196,7 +199,7 @@ class ExportResultsTest(unittest.TestCase):
             self.assertEqual(
                 profile_from_trial(
                     {
-                        "task_name": "checkout-v4/paypal",
+                        "task_name": "checkout-bench-v1/paypal",
                         "config": {
                             "task": {"path": ".cache/deleted-checkout-snapshot"},
                             "agent": {"env": {"CHECKOUT_BROWSER_PROFILE": profile}},
@@ -214,16 +217,16 @@ class ExportResultsTest(unittest.TestCase):
                 task = root / profile
                 task.mkdir()
                 (task / "task.toml").write_text(
-                    '[task]\nname = "checkout-v4/stripe-card-discover"\n'
+                    '[task]\nname = "checkout-bench-v1/stripe-card-discover"\n'
                     f'[metadata]\nbrowser_profile = "{profile}"\n'
-                    'scenario_id = "checkout-v4/stripe-card-discover"\n'
+                    'scenario_id = "checkout-bench-v1/stripe-card-discover"\n'
                     'prompt_condition = "discover"\nrequired_method = ""\n'
                 )
                 write_json(
                     root / f"job/{profile}/result.json",
                     trial(
                         {
-                            "task_name": "checkout-v4/stripe-card-discover",
+                            "task_name": "checkout-bench-v1/stripe-card-discover",
                             "trial_name": profile,
                             "config": {"task": {"path": str(task)}},
                         }
@@ -243,7 +246,7 @@ class ExportResultsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="checkout-prompts-") as root:
             job = Path(root)
             for suffix, reward in (("-discover", 0), ("", 1)):
-                name = f"checkout-v4/mpp-ousd{suffix}"
+                name = f"checkout-bench-v1/mpp-ousd{suffix}"
                 path = job / f"trial{suffix or '-base'}"
                 write_json(
                     path / "result.json",
@@ -272,7 +275,7 @@ class ExportResultsTest(unittest.TestCase):
                 directed = row["prompt_condition"] == "directed"
                 self.assertEqual(
                     row["scenario_id"],
-                    "checkout-v4/mpp-ousd" + ("" if directed else "-discover"),
+                    "checkout-bench-v1/mpp-ousd" + ("" if directed else "-discover"),
                 )
                 self.assertEqual(
                     row["required_method"], "tempo_mpp" if directed else ""
@@ -303,9 +306,9 @@ class ExportResultsTest(unittest.TestCase):
         original = module.checkout_task_metadata
 
         def metadata(task_name: str, task_path: str = "") -> dict[str, Any]:
-            if task_name == "checkout-v4/legacy-cold":
+            if task_name == "checkout-bench-v1/legacy-cold":
                 return {
-                    "scenario_id": "checkout-v4/legacy-cold-discover",
+                    "scenario_id": "checkout-bench-v1/legacy-cold-discover",
                     "prompt_condition": "directed",
                     "required_method": "stripe_mpp",
                 }
@@ -324,7 +327,7 @@ class ExportResultsTest(unittest.TestCase):
                     job / profile / "result.json",
                     trial(
                         {
-                            "task_name": f"checkout-v4/{name}",
+                            "task_name": f"checkout-bench-v1/{name}",
                             "trial_name": profile,
                             "verifier_result": {
                                 "rewards": {"reward": reward, "quality": reward}
@@ -357,7 +360,7 @@ class ExportResultsTest(unittest.TestCase):
                 job / "timeout/result.json",
                 trial(
                     {
-                        "task_name": "checkout-v4/stripe-link",
+                        "task_name": "checkout-bench-v1/stripe-link",
                         "verifier_result": None,
                         "exception_info": {"exception_type": "AgentTimeoutError"},
                     }
@@ -376,7 +379,7 @@ class ExportResultsTest(unittest.TestCase):
                 job / "wrong/result.json",
                 trial(
                     {
-                        "task_name": "checkout-v4/stripe-link",
+                        "task_name": "checkout-bench-v1/stripe-link",
                         "verifier_result": {
                             "rewards": {"reward": 0, "correctness": 0, "quality": 0}
                         },
@@ -415,8 +418,8 @@ class ExportResultsTest(unittest.TestCase):
             task = root / "task"
             task.mkdir()
             (task / "task.toml").write_text(
-                '[task]\nname = "checkout-v4/custom-prompt"\n'
-                '[metadata]\nscenario_id = "checkout-v4/source-scenario"\n'
+                '[task]\nname = "checkout-bench-v1/custom-prompt"\n'
+                '[metadata]\nscenario_id = "checkout-bench-v1/source-scenario"\n'
                 'prompt_condition = "directed"\nrequired_method = "paypal"\n'
             )
             job = root / "job"
@@ -424,14 +427,16 @@ class ExportResultsTest(unittest.TestCase):
                 job / "trial/result.json",
                 trial(
                     {
-                        "task_name": "checkout-v4/custom-prompt",
+                        "task_name": "checkout-bench-v1/custom-prompt",
                         "config": {"task": {"path": str(task)}},
                     }
                 ),
             )
             out = export_results(job)
             for row in (out["trials"][0], out["summary"][0]):
-                self.assertEqual(row["scenario_id"], "checkout-v4/source-scenario")
+                self.assertEqual(
+                    row["scenario_id"], "checkout-bench-v1/source-scenario"
+                )
                 self.assertEqual(row["required_method"], "paypal")
                 self.assertEqual(row["prompt_condition"], "directed")
             self.assertEqual(out["quality_summary"][0]["prompt_condition"], "directed")
@@ -450,9 +455,9 @@ class ExportResultsTest(unittest.TestCase):
             {"task_family": "custom-task", "profile": "unknown"},
         )
         self.assertEqual(
-            parse_task_name("checkout-v4/stripe-card-discover"),
+            parse_task_name("checkout-bench-v1/stripe-card-discover"),
             {
-                "task_family": "checkout-v4/stripe-card-discover",
+                "task_family": "checkout-bench-v1/stripe-card-discover",
                 "profile": "browser-mcp",
             },
         )
@@ -662,7 +667,7 @@ class ExportResultsTest(unittest.TestCase):
                 agent.parent / "result.json",
                 trial(
                     {
-                        "task_name": "checkout-v4/paypal-discover",
+                        "task_name": "checkout-bench-v1/paypal-discover",
                         "agent_info": {"name": "codex", "model_info": {"name": "test"}},
                     }
                 ),
@@ -733,7 +738,7 @@ class ExportResultsTest(unittest.TestCase):
             session = "4ab5eb43-50ba-44b5-a666-62681acf3912"
             result = trial(
                 {
-                    "task_name": "checkout-v4/stripe-card-discover",
+                    "task_name": "checkout-bench-v1/stripe-card-discover",
                     "agent_result": {"cost_usd": None},
                 }
             )
@@ -816,7 +821,7 @@ class ExportResultsTest(unittest.TestCase):
                 trial_dir / "result.json",
                 trial(
                     {
-                        "task_name": "checkout-v4/stripe-card-discover",
+                        "task_name": "checkout-bench-v1/stripe-card-discover",
                         "verifier_result": {"rewards": {"reward": 1}},
                     }
                 ),
@@ -941,7 +946,7 @@ class ExportResultsTest(unittest.TestCase):
                     job_dir / f"trial-{index}" / "result.json",
                     trial(
                         {
-                            "task_name": "checkout-v4/stripe-card-discover",
+                            "task_name": "checkout-bench-v1/stripe-card-discover",
                             "trial_name": f"trial-{index}",
                             "verifier_result": {"rewards": {"reward": int(index != 0)}},
                         }
@@ -970,7 +975,7 @@ class ExportResultsTest(unittest.TestCase):
             job_dir = Path(root) / "job"
             for index in range(6):
                 fields = {
-                    "task_name": "checkout-v4/stripe-card-discover",
+                    "task_name": "checkout-bench-v1/stripe-card-discover",
                     "trial_name": f"trial-{index}",
                     "verifier_result": {"rewards": {"reward": int(index != 0)}},
                 }
@@ -993,9 +998,9 @@ class ExportResultsTest(unittest.TestCase):
             job_dir = Path(root) / "job"
             for index in range(10):
                 fields = {
-                    "task_name": "checkout-v4/stripe-card-discover"
+                    "task_name": "checkout-bench-v1/stripe-card-discover"
                     if index < 5
-                    else "checkout-v4/paypal-discover",
+                    else "checkout-bench-v1/paypal-discover",
                     "trial_name": f"trial-{index}",
                     "verifier_result": {"rewards": {"reward": 1}},
                 }
@@ -1029,7 +1034,7 @@ class ExportResultsTest(unittest.TestCase):
                 trial_dir / "result.json",
                 trial(
                     {
-                        "task_name": "checkout-v4/paypal-discover",
+                        "task_name": "checkout-bench-v1/paypal-discover",
                         "verifier_result": {"rewards": {"reward": 0}},
                         "exception_info": {"exception_type": "AgentTimeoutError"},
                     }
@@ -1052,7 +1057,7 @@ class ExportResultsTest(unittest.TestCase):
                     trial_dir / "result.json",
                     trial(
                         {
-                            "task_name": "checkout-v4/paypal-discover",
+                            "task_name": "checkout-bench-v1/paypal-discover",
                             "verifier_result": {"rewards": {"reward": 0}},
                         }
                     ),
@@ -1070,7 +1075,7 @@ class ExportResultsTest(unittest.TestCase):
                 trial_dir / "result.json",
                 trial(
                     {
-                        "task_name": "checkout-v4/paypal-discover",
+                        "task_name": "checkout-bench-v1/paypal-discover",
                         "verifier_result": {"rewards": {"reward": 0, "quality": 0}},
                     }
                 ),
@@ -1108,7 +1113,7 @@ class ExportResultsTest(unittest.TestCase):
                     job_dir / name / "result.json",
                     trial(
                         {
-                            "task_name": "checkout-v4/stripe-card-discover",
+                            "task_name": "checkout-bench-v1/stripe-card-discover",
                             "trial_name": name,
                             "verifier_result": {
                                 "rewards": {
@@ -1141,7 +1146,7 @@ class ExportResultsTest(unittest.TestCase):
                     job_dir / name / "result.json",
                     trial(
                         {
-                            "task_name": "checkout-v4/stripe-card-discover",
+                            "task_name": "checkout-bench-v1/stripe-card-discover",
                             "trial_name": name,
                             "verifier_result": {"rewards": rewards},
                         }
@@ -1542,7 +1547,7 @@ class ExportResultsTest(unittest.TestCase):
                 ("error", {}, {"exception_type": "SandboxBuildFailedError"}),
             ):
                 fields = {
-                    "task_name": "checkout-v4/apicard-cart",
+                    "task_name": "checkout-bench-v1/apicard-cart",
                     "trial_name": name,
                     "verifier_result": {"rewards": rewards},
                     "exception_info": exception,
@@ -1577,7 +1582,7 @@ class ExportResultsTest(unittest.TestCase):
                 job_dir / "error/result.json",
                 trial(
                     {
-                        "task_name": "checkout-v4/apicard-cart",
+                        "task_name": "checkout-bench-v1/apicard-cart",
                         "trial_name": "error",
                         "verifier_result": None,
                         "exception_info": {"exception_type": "SandboxBuildFailedError"},
@@ -1604,7 +1609,7 @@ class ExportResultsTest(unittest.TestCase):
                     job_dir / name / "result.json",
                     trial(
                         {
-                            "task_name": "checkout-v4/apicard-cart",
+                            "task_name": "checkout-bench-v1/apicard-cart",
                             "trial_name": name,
                             "agent_result": agent_result,
                             "exception_info": exception,
@@ -1644,7 +1649,7 @@ class ExportResultsTest(unittest.TestCase):
                     job / name / "result.json",
                     trial(
                         {
-                            "task_name": f"checkout-v4/{task}",
+                            "task_name": f"checkout-bench-v1/{task}",
                             "trial_name": name,
                             "started_at": f"2026-07-07T{started}:00.000Z",
                             "exception_info": exception,
@@ -1677,7 +1682,7 @@ class ExportResultsTest(unittest.TestCase):
         def row(name, job, outcome="passed"):
             return {
                 "trial_name": name,
-                "task_name": "checkout-v4/apicard",
+                "task_name": "checkout-bench-v1/apicard",
                 "agent": "a",
                 "model": "m",
                 "profile": "local",
@@ -1702,8 +1707,8 @@ class ExportResultsTest(unittest.TestCase):
         from scripts.export_results import dataset_digests
 
         dataset_digests.cache_clear()
-        self.assertEqual(dataset_digests("checkout-v4", "0" * 40), {})
-        self.assertTrue(dataset_digests("checkout-v4"))
+        self.assertEqual(dataset_digests("checkout-bench-v1", "0" * 40), {})
+        self.assertTrue(dataset_digests("checkout-bench-v1"))
         dataset_digests.cache_clear()
 
     def test_export_cli_takes_repeated_jobs(self) -> None:
@@ -1732,7 +1737,7 @@ class ExportResultsTest(unittest.TestCase):
                     job_dir / name / "result.json",
                     trial(
                         {
-                            "task_name": f"checkout-v4/{task}",
+                            "task_name": f"checkout-bench-v1/{task}",
                             "trial_name": name,
                             "config": {
                                 "task": {"path": ".cache/gone/tasks/task-0219e3542e6f"}
@@ -1783,7 +1788,7 @@ class ExportResultsTest(unittest.TestCase):
                 job_dir / "t/result.json",
                 trial(
                     {
-                        "task_name": "checkout-v4/apicard",
+                        "task_name": "checkout-bench-v1/apicard",
                         "trial_name": "t",
                         "agent_info": {
                             "name": "claude-code",
@@ -1795,7 +1800,8 @@ class ExportResultsTest(unittest.TestCase):
                 ),
             )
             manifest = (
-                '[[tasks]]\nname = "checkout-v4/apicard"\ndigest = "sha256:at-sha"\n'
+                '[[tasks]]\nname = "checkout-bench-v1/apicard"\n'
+                'digest = "sha256:at-sha"\n'
             )
             module.dataset_digests.cache_clear()
             with patch.object(
@@ -1805,7 +1811,9 @@ class ExportResultsTest(unittest.TestCase):
             ) as run:
                 row = export_results(job_dir)["trials"][0]
             module.dataset_digests.cache_clear()
-            self.assertIn(f"{sha}:tasks/checkout-v4/dataset.toml", run.call_args[0][0])
+            self.assertIn(
+                f"{sha}:tasks/checkout-bench-v1/dataset.toml", run.call_args[0][0]
+            )
             self.assertEqual(row["git_sha"], sha)
             self.assertEqual(row["dataset_digest"], "sha256:at-sha")
             self.assertEqual(row["harbor_version"], "0.18.0")

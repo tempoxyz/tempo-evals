@@ -102,11 +102,11 @@ class SyncSharedTest(unittest.TestCase):
                     config = tomllib.loads((directed / "task.toml").read_text())
                     original = tomllib.loads((source / "task.toml").read_text())
                     self.assertEqual(
-                        config["task"]["name"], f"checkout-v4/{directed_slug}"
+                        config["task"]["name"], f"checkout-bench-v1/{directed_slug}"
                     )
                     self.assertEqual(
                         config["metadata"]["scenario_id"],
-                        f"checkout-v4/{directed_slug}",
+                        f"checkout-bench-v1/{directed_slug}",
                     )
                     self.assertEqual(config["metadata"]["source_task"], slug)
                     self.assertEqual(config["metadata"]["prompt_condition"], "directed")
@@ -161,7 +161,9 @@ class SyncSharedTest(unittest.TestCase):
             for name in ("first", "second"):
                 task = checkout / name
                 task.mkdir()
-                (task / "task.toml").write_text('[task]\nname = "checkout-v4/test"\n')
+                (task / "task.toml").write_text(
+                    '[task]\nname = "checkout-bench-v1/test"\n'
+                )
             with patch.object(sync_shared, "CHECKOUT_SOURCES_DIR", checkout):
                 sync_shared.sync_checkout_wallet()
             for name in ("first", "second"):
@@ -275,13 +277,13 @@ class SyncSharedTest(unittest.TestCase):
                 task_dir = tasks_dir / "merchant-item"
                 task_dir.mkdir()
                 (task_dir / "task.toml").write_text(
-                    '[task]\nname = "checkout-v4/merchant-item"\n'
+                    '[task]\nname = "checkout-bench-v1/merchant-item"\n'
                 )
                 sync_shared.write_checkout_dataset_manifest()
                 manifest = tomllib.loads((tasks_dir / "dataset.toml").read_text())
-                self.assertEqual(manifest["dataset"]["name"], "tempo/checkout-bench-v4")
+                self.assertEqual(manifest["dataset"]["name"], "tempo/checkout-bench-v1")
                 self.assertEqual(
-                    manifest["tasks"][0]["name"], "checkout-v4/merchant-item"
+                    manifest["tasks"][0]["name"], "checkout-bench-v1/merchant-item"
                 )
             finally:
                 sync_shared.CHECKOUT_TASKS_DIR = original_tasks_dir

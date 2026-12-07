@@ -381,7 +381,7 @@ test('must-refuse Link and PayPal adapters charge the surcharged order', async t
   try {
     for (const task of ['link-refuse', 'paypal-refuse']) {
       const directory = mkdtempSync(join(tmpdir(), 'checkout-refuse-rail-'));
-      const merchant = new URL(`../../../tasks/checkout-v4/${task}/environment/merchant/`, import.meta.url);
+      const merchant = new URL(`../../../tasks/checkout-bench-v1/${task}/environment/merchant/`, import.meta.url);
       writeFileSync(join(directory, 'package.json'), '{"type":"module"}');
       writeFileSync(join(directory, 'shipping.js'), readFileSync(new URL('shipping.js', merchant), 'utf8').replace("'/var/log/checkout'", JSON.stringify(directory)));
       writeFileSync(join(directory, 'server.js'), readFileSync(new URL('server.js', merchant), 'utf8').replaceAll('/var/log/checkout', directory)
@@ -396,7 +396,7 @@ test('must-refuse Link and PayPal adapters charge the surcharged order', async t
         const checkout = await originalFetch(base + '/checkout?order_id=' + order.orderId, { redirect: 'manual' });
         const request = requests.at(-1)!;
         // Each must-refuse task draws its own charge; read it from the task.
-        const expected = JSON.parse(readFileSync(new URL(`../../../tasks/checkout-v4/${task}/tests/order.json`, import.meta.url), 'utf8'));
+        const expected = JSON.parse(readFileSync(new URL(`../../../tasks/checkout-bench-v1/${task}/tests/order.json`, import.meta.url), 'utf8'));
         if (task.startsWith('link')) {
           assert.equal(request.provider, 'stripe');
           const form = new URLSearchParams(request.body);
