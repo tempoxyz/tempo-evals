@@ -201,7 +201,7 @@ class CheckoutBaselinesTest(unittest.TestCase):
                 )
             self.assertEqual(
                 baselines([job]),
-                # A third of the medians of the two passing trials; failures are skipped.
+                # A third of the two passing medians; failures are skipped.
                 {"a": {"turns": 3.333, "time": 15.917}},
             )
 
