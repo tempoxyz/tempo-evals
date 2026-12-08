@@ -507,15 +507,15 @@ quality   = 2 ** -(2 × extra_checkout_attempts
                    + 0.7 × excess(turns) + 0.3 × excess(time))
 ```
 
-A task's baseline is half the median turns and half the median seconds of its
+A task's baseline is a third of the median turns and a third of the median seconds of its
 passing trials in a calibration run of this version, each taken separately
 (`shared/checkout/baselines.json`, written by `scripts/checkout_baselines.py` and
 synced to each task's `tests/efficiency_baseline.json`). A trial that does the
-task in half the typical turns and time scores 1, a typical passing trial scores
-0.5, twice the typical work scores 0.125, and each retry quarters the score.
+task in a third of the typical turns and time scores 1, a typical passing trial
+scores 0.25, twice the typical work scores 0.03, and each retry quarters the score.
 Beating the baseline earns no bonus. The median keeps one unusually fast trial
-from setting the target; halving it keeps quality from rating typical runs as
-perfect. Baselines remove the fixed difference between rails, so a browser
+from setting the target; dividing it by three keeps quality from rating typical
+runs as good. Baselines remove the fixed difference between rails, so a browser
 checkout is not scored below an API one for needing more steps. A task with
 no passing calibration trial borrows its family's baselines from other rails,
 scaled by how the rails compare on the families both measured. A task
