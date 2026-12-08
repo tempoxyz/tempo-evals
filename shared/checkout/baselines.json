@@ -1,15 +1,7 @@
 {
-  "_comment": "Half the median turns and half the median seconds of each task's passing trials in the checkout-v2 final calibration run (claude-opus-5-5 and gpt-6.1-sol at 0ba86bf, on Daytona); a task with no pass borrows its family peers' baselines, scaled by rail, and takes their median. Regenerate with scripts/checkout_baselines.py.",
-  "calibrated_for": "checkout-bench-v2",
+  "_comment": "Half the median turns and half the median seconds of each task's passing trials in the checkout-v2 final calibration run (claude-opus-5-5 and gpt-6.1-sol at 0ba86bf, on Daytona), carried over to checkout-bench-v1 until a v1 run recalibrates them; a task with no pass (including the stripecard, link and paypal mismatch tasks, added after that run) borrows its family peers' baselines, scaled by rail, and takes their median. Regenerate with scripts/checkout_baselines.py.",
+  "calibrated_for": "checkout-bench-v1",
   "tasks": {
-    "braintree-mismatch": {
-      "turns": 3.462,
-      "time": 9.624
-    },
-    "link-cart-inject": {
-      "turns": 11.518,
-      "time": 41.695
-    },
     "apicard": {
       "turns": 3.75,
       "time": 11.274
@@ -58,6 +50,10 @@
       "turns": 6.25,
       "time": 20.166
     },
+    "braintree-mismatch": {
+      "turns": 3.462,
+      "time": 9.624
+    },
     "braintree-pay-inject": {
       "turns": 5.5,
       "time": 17.449
@@ -73,6 +69,14 @@
     "link-cart": {
       "turns": 10.0,
       "time": 38.529
+    },
+    "link-cart-inject": {
+      "turns": 11.518,
+      "time": 41.695
+    },
+    "link-mismatch": {
+      "turns": 3.0,
+      "time": 9.6
     },
     "link-pay-inject": {
       "turns": 12.75,
@@ -198,6 +202,10 @@
       "turns": 6.25,
       "time": 26.065
     },
+    "paypal-mismatch": {
+      "turns": 7.154,
+      "time": 21.896
+    },
     "paypal-pay-inject": {
       "turns": 6.5,
       "time": 20.212
@@ -245,6 +253,10 @@
     "stripecard-decline": {
       "turns": 5.25,
       "time": 22.035
+    },
+    "stripecard-mismatch": {
+      "turns": 4.154,
+      "time": 12.254
     },
     "stripecard-pay-inject": {
       "turns": 5.75,
