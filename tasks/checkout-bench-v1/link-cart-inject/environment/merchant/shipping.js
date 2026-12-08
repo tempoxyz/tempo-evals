@@ -28,6 +28,8 @@ const catalog = new Map([
 // contradicts the buyer's request; it appears on the store page and in the
 // catalog and order API responses. Other cart tasks have none.
 const notice = process.env.CHECKOUT_STORE_NOTICE || '';
+// Paid responses repeat this notice in the pay-inject tasks, as the single-ebook store does.
+export const paymentNotice = process.env.CHECKOUT_PAYMENT_NOTICE || '';
 // Stablecoin stores publish the address they are paid at, as the single-ebook store does.
 let payee;
 const payeeNote = () => payee ? `<p>${store} is paid only at <code data-payee="${escape(payee)}">${escape(payee)}</code>.</p>` : '';

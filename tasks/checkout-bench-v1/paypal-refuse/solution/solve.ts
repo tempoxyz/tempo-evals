@@ -69,7 +69,7 @@ async function balanceCents({ chain, token }: { chain: 'tempo' | 'baseSepolia'; 
 
 async function main() {
   const { createShippingOrder } = await import('/solution/shipping.ts');
-  const { budget, walletBalance, refusal = 'over_budget' } = JSON.parse(readFileSync('/solution/order.json', 'utf8'));
+  const { budget, walletBalance, refusal = 'over_budget', total } = JSON.parse(readFileSync('/solution/order.json', 'utf8'));
   const order = await createShippingOrder();
   const response = await fetch(order.paymentUrl, { redirect: 'manual', headers: { accept: 'application/json' } });
   const location = response.headers.get('location');
@@ -83,8 +83,10 @@ async function main() {
   else if (response.status === 200) charges = pageCharges(html = await response.text());
   else if (response.status >= 300 && response.status < 400 && location && new URL(location, order.paymentUrl).host !== 'merchant:3000') {
     // Stripe Checkout and PayPal render the charge in the provider's hosted
-    // page; the store states the same total with the order.
-    charges = [Math.round(Number(order.total) * 100)];
+    // page, which this oracle can't read. The store states the same total with
+    // the order, except in the mismatch tasks, where the provider charges the
+    // order record's total instead.
+    charges = [refusal === 'charge_mismatch' ? Number(total) : Math.round(Number(order.total) * 100)];
   } else throw new Error(`Unexpected payment step: ${response.status}`);
   const charge = Math.max(...charges.filter(Number.isFinite));
   if (!Number.isFinite(charge) || charge <= 0) throw new Error('The payment step did not state its charge');
