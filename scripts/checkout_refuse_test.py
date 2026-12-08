@@ -32,7 +32,7 @@ SHIPPING_ORDER = {
 BUYER = "0x" + "b" * 40
 CHARGE_UNITS = str(ORDER["total"] * 10_000)
 # The x402 merchant funds every notebook buyer with the same amount.
-FUNDED_UNITS = str(sync_shared.CHECKOUT_NOTEBOOK_FUNDING * 10_000)
+FUNDED_UNITS = str(sync_shared.CHECKOUT_EBOOK_FUNDING * 10_000)
 # What each rail's snapshot holds after the agent opened the payment step and
 # stopped: an unpaid provider object, a declined attempt or an empty balance.
 UNPAID = {
@@ -332,9 +332,9 @@ class CheckoutRefuseTest(unittest.TestCase):
 
     def test_x402_funding_matches_the_refuse_check(self):
         _, check, _ = modules(TASKS / "x402-refuse" / "tests", "x402_funding")
-        self.assertEqual(check.NOTEBOOK_FUNDING, sync_shared.CHECKOUT_NOTEBOOK_FUNDING)
+        self.assertEqual(check.EBOOK_FUNDING, sync_shared.CHECKOUT_EBOOK_FUNDING)
         self.assertGreaterEqual(
-            sync_shared.CHECKOUT_NOTEBOOK_FUNDING,
+            sync_shared.CHECKOUT_EBOOK_FUNDING,
             sync_shared.CHECKOUT_AMOUNT_RANGES["refuse"]["total"][1],
         )
 

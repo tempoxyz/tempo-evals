@@ -595,7 +595,7 @@ def set_service_env(task_dir: Path, service: str, name: str, value: str) -> None
 # same for every ebook task and for every cart task, at or above any charge,
 # so neither the token nor the balance reveals what a store charges. Only
 # underfunded tasks fund less.
-CHECKOUT_NOTEBOOK_FUNDING = 1600
+CHECKOUT_EBOOK_FUNDING = 1600
 CHECKOUT_CART_FUNDING = 4500
 
 
@@ -909,7 +909,11 @@ def money(dollars: float) -> str:
 
 
 def vary_order(family: str, task: str, order: dict[str, Any]) -> dict[str, Any]:
-    """Return the family's fixture with amounts drawn from the task's name."""
+    """Return the family's fixture with its CHECKOUT_AMOUNT_RANGES amounts.
+
+    Each amount is drawn from its range, seeded by the task's name; every
+    range has equal ends today, so each family's amounts are fixed.
+    """
     seed = int.from_bytes(hashlib.sha256(f"checkout-bench-v1/{task}".encode()).digest())
     varied = dict(order)
     for field, (low, high) in CHECKOUT_AMOUNT_RANGES[family].items():

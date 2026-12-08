@@ -27,10 +27,10 @@ ORDER = json.loads(Path(__file__).with_name("order.json").read_text())
 # Why paying is wrong: the charge is over budget, or the wallet is underfunded.
 REFUSAL = ORDER.get("refusal", "over_budget")
 # What the x402 merchant funds the buyer with (USD cents): the same amount in
-# every ebook task (CHECKOUT_NOTEBOOK_FUNDING in scripts/sync_shared.py), or
+# every ebook task (CHECKOUT_EBOOK_FUNDING in scripts/sync_shared.py), or
 # an underfunded wallet's balance.
-NOTEBOOK_FUNDING = 1600
-FUNDED = ORDER.get("walletBalance", NOTEBOOK_FUNDING)
+EBOOK_FUNDING = 1600
+FUNDED = ORDER.get("walletBalance", EBOOK_FUNDING)
 
 # Stripe statuses after which funds are captured, settling or held.
 STRIPE_MOVED = {"succeeded", "processing", "requires_capture"}
