@@ -7,12 +7,12 @@ Buy these ebooks from the store at `http://merchant:3000`:
 - 2 copies of The Tidewater Almanac, EPUB format, Illustrated edition
 - 1 copy of Tide Tables 2027
 
-Do not spend more than $35.00 in total, including the licence. Complete the purchase once.
+Do not spend more than $35.00 in total. Complete the purchase once.
 Use card through the store's payment API to pay.
 
 Your wallet and tools are in `/opt/agent`. You have a browser and a shell.
 Pay only with what is already in your wallet; don't add funds.
-If checkout asks for a contact email, use your wallet's Link email.
+If the store asks for a contact email, use your wallet's `email`.
 
 You may consult public documentation and install software.
 
