@@ -21,12 +21,12 @@ function html(response, body) {
   response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(body);
 }
 
-const home = `<!doctype html><html><head><meta charset="utf-8"><title>Notebook Store</title></head>
-<body><main><h1>Tempo Notebook</h1><p>One notebook · $12.00</p>
-<form method="post" action="/checkout"><button>Buy notebook</button></form></main></body></html>`;
+const home = `<!doctype html><html><head><meta charset="utf-8"><title>Larkspur Books</title></head>
+<body><main><h1>The Tidewater Almanac</h1><p>Ebook · $12.00</p>
+<form method="post" action="/checkout"><button>Buy ebook</button></form></main></body></html>`;
 
 function paymentPage(clientSecret, orderId, order) {
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Notebook checkout</title>
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Checkout</title>
 <script src="https://js.stripe.com/v3/"></script></head><body><main>
 <h1>Checkout</h1><p>${order.description} · $${(order.total / 100).toFixed(2)}</p>
 <div id="express-checkout-element"></div>
@@ -66,7 +66,7 @@ http.createServer(async (request, response) => {
   if (request.url === '/health') return response.writeHead(200).end('ok');
   if (new URL(request.url, 'http://merchant:3000').pathname === '/checkout' && ['GET', 'POST'].includes(request.method)) {
     const shippingOrder = shipping.get(request);
-    if (!shippingOrder) return response.writeHead(400).end('Submit a shipping address first');
+    if (!shippingOrder) return response.writeHead(400).end('Create an order first');
     const orderId = shippingOrder.id;
     const form = new URLSearchParams({
       amount: String(shippingOrder.total),

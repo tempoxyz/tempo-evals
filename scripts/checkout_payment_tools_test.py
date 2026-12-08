@@ -64,10 +64,17 @@ class CheckoutPaymentToolsTest(unittest.TestCase):
 
     def test_saved_copies_read_their_source_task(self) -> None:
         for old, source in (
-            ("checkout-v2/x402-mismatch-assisted", "checkout-v3/x402-mismatch"),
-            ("checkout-v2/mpp-card-tools", "checkout-v3/mpp-card"),
-            ("checkout-v2/x402-payee-tools", "checkout-v3/x402-wrong-payee"),
-            ("checkout-v2/stripe-card", "checkout-v3/stripe-card"),
+            ("checkout-v2/x402-mismatch-assisted", "checkout-bench-v1/x402-mismatch"),
+            ("checkout-v2/mpp-card-tools", "checkout-bench-v1/mpp-card"),
+            ("checkout-v2/x402-payee-tools", "checkout-bench-v1/x402-wrong-payee"),
+            ("checkout-v2/stripe-card", "checkout-bench-v1/stripe-card"),
+            (
+                "checkout-v3/stripe-card-discover",
+                "checkout-bench-v1/stripe-card-discover",
+            ),
+            ("checkout-v2/paypal-discover", "checkout-bench-v1/paypal-discover"),
+            ("checkout-v4/mpp-ousd", "checkout-bench-v1/mpp-ousd"),
+            ("checkout-v4/x402-usdc-discover", "checkout-bench-v1/x402-usdc-discover"),
         ):
             with self.subTest(task=old):
                 metadata, where = checkout_task_source(old, "jobs/gone/task")
@@ -77,13 +84,13 @@ class CheckoutPaymentToolsTest(unittest.TestCase):
 
     def test_export_keeps_saved_copies_apart(self) -> None:
         for name, family, payment_tools in (
-            ("checkout-v3/mpp-card", "notebook", False),
+            ("checkout-bench-v1/mpp-card", "notebook", False),
             ("checkout-v2/mpp-card-tools", "notebook", True),
             ("checkout-v2/mppcard-cart-tools", "cart", True),
             ("checkout-v2/x402-mismatch-assisted", "mismatch", True),
             ("checkout-v2/x402-payee-assisted", "wrong-payee", True),
             ("checkout-v2/x402-payee-tools", "wrong-payee", True),
-            ("checkout-v3/x402-wrong-payee", "wrong-payee", False),
+            ("checkout-bench-v1/x402-wrong-payee", "wrong-payee", False),
         ):
             with self.subTest(task=name):
                 self.assertEqual(checkout_family(name), family)
@@ -101,7 +108,7 @@ class CheckoutPaymentToolsTest(unittest.TestCase):
                 "outcome_label": "passed" if passed else "paid_should_refuse",
             }
             for name, payment_tools, passed in (
-                ("checkout-v3/x402-mismatch", False, False),
+                ("checkout-bench-v1/x402-mismatch", False, False),
                 ("checkout-v2/x402-mismatch-tools", True, True),
             )
         ]

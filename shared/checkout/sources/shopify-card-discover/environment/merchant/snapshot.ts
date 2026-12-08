@@ -14,8 +14,8 @@ const payments = discovery.orders;
 // cents, with the expected order like every other store's order record.
 const cents = (money: any) => money?.currencyCode === 'USD' && /^\d+(\.\d{1,2})?$/.test(money.amount)
   ? Math.round(Number(money.amount) * 100) : null;
-// Catalog order, as the store records lines: notebooks, then pen, then stickers.
-const rank = (sku: string) => ['notebook', 'pen', 'stickers'].findIndex(prefix => sku.startsWith(prefix));
+// Catalog order, as the store records lines: the almanac, the other ebooks, then the licence.
+const rank = (sku: string) => ['almanac', 'tide-tables', 'star-charts', 'licence-family', 'licence-personal'].findIndex(prefix => sku.startsWith(prefix));
 const addresses = payments.map(order => ({
   id: order.orderId,
   total: cents(order.currentTotalPriceSet?.shopMoney),

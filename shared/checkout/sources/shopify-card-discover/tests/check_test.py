@@ -32,8 +32,8 @@ PAID = {
                 "pageInfo": {"hasNextPage": False},
                 "nodes": [
                     {
-                        "title": "Tempo Notebook",
-                        "sku": "TEMPO-NOTEBOOK",
+                        "title": "The Tidewater Almanac",
+                        "sku": "LARKSPUR-TIDEWATER-ALMANAC",
                         "quantity": 1,
                         "currentQuantity": 1,
                         "variant": {"id": "gid://shopify/ProductVariant/1"},

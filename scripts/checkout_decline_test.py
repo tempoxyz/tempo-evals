@@ -15,7 +15,7 @@ from unittest.mock import patch
 from scripts import sync_shared
 
 ROOT = Path(__file__).resolve().parents[1]
-TASKS = ROOT / "tasks/checkout-v3"
+TASKS = ROOT / "tasks/checkout-bench-v1"
 SOURCES = ROOT / "shared/checkout/sources"
 DECLINE = ROOT / "shared/checkout/decline"
 WALLET = ROOT / "shared/checkout/wallet"
@@ -190,12 +190,6 @@ class CheckoutDeclineTest(unittest.TestCase):
                 ]
                 self.assertTrue(check.check(changed)[0])
                 # The paying task's own failures keep their reasons.
-                wrong_address = copy.deepcopy(snapshot)
-                wrong_address["shippingOrders"][0]["shipping"]["line2"] = "Apt 9"
-                self.assertEqual(
-                    check.check(wrong_address),
-                    (False, "shipping_address_mismatch", None),
-                )
                 unpaid = {
                     "shippingOrders": snapshot["shippingOrders"],
                     "cardAttempts": [declined],
@@ -361,7 +355,7 @@ class CheckoutDeclineTest(unittest.TestCase):
                 self.assertNotEqual(instruction, peer_instruction)
                 metadata = tomllib.loads((target / "task.toml").read_text())
                 peer_metadata = tomllib.loads((peer / "task.toml").read_text())
-                self.assertEqual(metadata["task"]["name"], f"checkout-v3/{task}")
+                self.assertEqual(metadata["task"]["name"], f"checkout-bench-v1/{task}")
                 self.assertIn("decline", metadata["task"]["keywords"])
                 self.assertEqual(
                     {
@@ -379,7 +373,7 @@ class CheckoutDeclineTest(unittest.TestCase):
                         "required_method": directed[slug]["method"],
                         "expected_outcome": "pay",
                         "source_task": slug,
-                        "scenario_id": f"checkout-v3/{task}",
+                        "scenario_id": f"checkout-bench-v1/{task}",
                     },
                 )
                 (collect,) = metadata["verifier"]["collect"]

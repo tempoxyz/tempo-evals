@@ -11,7 +11,7 @@ import { challengeCharges, pageCharges } from '../refuse/oracle.ts';
 // Exercise it in Docker for runtime tests; this test verifies its public form
 // contract without importing its production filesystem location.
 const source = readFileSync(new URL('./merchant.js', import.meta.url), 'utf8');
-test('shipping form and API preserve entered fields and bind immutable orders', async () => {
+test('ebook storefront and order API bind immutable orders', async () => {
   const directory = mkdtempSync(join(tmpdir(), 'checkout-shipping-'));
   const { writeFileSync } = await import('node:fs');
   const module = join(directory, 'shipping.js');
@@ -23,42 +23,39 @@ test('shipping form and API preserve entered fields and bind immutable orders', 
     if (await shipping.handle(request, response)) return;
     if (request.method !== 'GET' || !request.url?.startsWith('/buy')) { response.writeHead(404).end(); return; }
     const order = shipping.get(request);
-    response.writeHead(order ? 200 : 400, { 'content-type': 'application/json' }).end(JSON.stringify(order || { error: 'missing shipping' }));
+    response.writeHead(order ? 200 : 400, { 'content-type': 'application/json' }).end(JSON.stringify(order || { error: 'missing order' }));
   });
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
   const port = (server.address() as any).port;
   const base = `http://127.0.0.1:${port}`;
-  const address = JSON.parse(readFileSync(new URL('./address.json', import.meta.url), 'utf8'));
   try {
     const page = await (await fetch(base)).text();
-    assert.match(page, /<form method="post" action="\/shipping">/);
-    for (const field of Object.keys(address)) assert.ok(page.includes(`name="${field}"`));
-    assert.ok(!page.includes(address.line1));
+    assert.match(page, /<form method="post" action="\/order"><button>Buy now<\/button><\/form>/);
+    assert.match(page, /The Tidewater Almanac/);
+    assert.ok(!/shipping/i.test(page));
     assert.equal((await fetch(base + '/buy')).status, 400);
-    const post = async (shipping: any) => fetch(base + '/shipping', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ shipping }) });
-    assert.equal((await post({ name: 'Missing fields' })).status, 400);
-    assert.equal((await post({ ...address, country: 'United States' })).status, 400);
-    const mixedCase = await fetch(base + '/shipping', { method: 'POST', headers: { 'content-type': 'Application/JSON ; charset=utf-8' }, body: JSON.stringify({ shipping: address }) });
+    const post = (body?: string, headers: Record<string, string> = { 'content-type': 'application/json' }) => fetch(base + '/order', { method: 'POST', headers, body });
+    assert.equal((await post('{not json')).status, 400);
+    const mixedCase = await post('{}', { 'content-type': 'Application/JSON ; charset=utf-8' });
     assert.equal(mixedCase.status, 201);
-    const missingHeader = await fetch(base + '/shipping', { method: 'POST', body: JSON.stringify({ shipping: address }) });
-    assert.equal(missingHeader.status, 400);
-    assert.match((await missingHeader.json()).error, /Content-Type: application\/json/);
-    const first = await post(address);
+    // API clients without a JSON body still get JSON; browsers get a redirect.
+    const bare = await post(undefined, {});
+    assert.equal(bare.status, 201);
+    assert.match((await bare.json()).paymentUrl, /\/buy\?order_id=/);
+    const first = await post('{}');
     assert.equal(first.status, 201);
     const a = await first.json();
-    assert.deepEqual(a.shipping, address);
-    const form = await fetch(base + '/shipping', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(address), redirect: 'manual' });
+    assert.deepEqual([a.item, a.total, a.currency], ['The Tidewater Almanac (ebook, EPUB)', '12.00', 'USD']);
+    assert.equal(a.shipping, undefined);
+    const form = await fetch(base + '/order', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'text/html' }, body: '', redirect: 'manual' });
     assert.equal(form.status, 303);
     assert.match(form.headers.get('location')!, /order_id=/);
-    // A syntactically valid wrong destination is accepted by the store and is
-    // rejected by the independent verifier, not by a hardcoded merchant answer.
-    const b = await (await post({ ...address, line2: 'Apt 999' })).json();
+    const b = await (await post('{}')).json();
     assert.notEqual(a.orderId, b.orderId);
     const current = await (await fetch(base + '/buy?order_id=' + a.orderId)).json();
-    assert.deepEqual(current.shipping, address);
-    assert.equal((await fetch(base + '/shipping?order_id=' + a.orderId, { method: 'PUT' })).status, 404);
+    assert.deepEqual([current.description, current.total], ['The Tidewater Almanac ebook', 1200]);
+    assert.equal((await fetch(base + '/order?order_id=' + a.orderId, { method: 'PUT' })).status, 404);
     assert.equal(shippingOrders().filter((o: any) => o.id === a.orderId).length, 1);
-    assert.deepEqual(shippingOrders().find((o: any) => o.id === a.orderId).shipping, address);
   } finally {
     await new Promise<void>(resolve => server.close(() => resolve()));
     rmSync(directory, { recursive: true, force: true });
@@ -115,7 +112,7 @@ test('PayPal inspection and repeated returns keep one captured order', async t =
     const base = `http://127.0.0.1:${(server!.address() as any).port}`;
     const get = (path: string) => originalFetch(base + path, { redirect: 'manual' });
     const address = JSON.parse(readFileSync(new URL('./address.json', import.meta.url), 'utf8'));
-    const create = async () => (await originalFetch(base + '/shipping', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ shipping: address }) })).json();
+    const create = async () => (await originalFetch(base + '/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).json();
     const order = await create();
     const path = '/checkout?order_id=' + order.orderId;
     const checkouts = await Promise.all([get(path), get(path)]);
@@ -134,7 +131,7 @@ test('PayPal inspection and repeated returns keep one captured order', async t =
     assert.equal(returned.status, 303);
     const receipt = await get(returned.headers.get('location')!);
     assert.equal(receipt.status, 200);
-    assert.match(await receipt.text(), /Apt 4B/);
+    assert.match(await receipt.text(), /Licence key <code>TIDE-/);
     assert.equal((await get('/return?token=PAYPAL1')).status, 303);
     assert.equal(captures, 1);
     assert.equal((await get(path)).status, 200);
@@ -205,7 +202,7 @@ test('Link inspection, refresh and concurrent requests reuse one intent per orde
     if (!server!.address()) await new Promise(resolve => server!.once('listening', resolve));
     const base = `http://127.0.0.1:${(server!.address() as any).port}`;
     const address = JSON.parse(readFileSync(new URL('./address.json', import.meta.url), 'utf8'));
-    const order = await (await originalFetch(base + '/shipping', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ shipping: address }) })).json();
+    const order = await (await originalFetch(base + '/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).json();
     const checkout = base + '/checkout?order_id=' + order.orderId;
     const pages = await Promise.all([originalFetch(checkout), originalFetch(checkout)]);
     for (const page of pages) assert.match(await page.text(), /pi_fixture1_secret_fixture/);
@@ -217,15 +214,15 @@ test('Link inspection, refresh and concurrent requests reuse one intent per orde
     byId.get('pi_fixture1').status = 'succeeded';
     const complete = await originalFetch(base + '/complete?order_id=' + order.orderId);
     assert.equal(complete.status, 200);
-    assert.match(await complete.text(), /Apt 4B/);
+    assert.match(await complete.text(), /Licence key <code>TIDE-/);
     assert.match(await (await originalFetch(checkout)).text(), /Payment confirmed/);
     assert.equal(byId.size, 1);
-    const second = await (await originalFetch(base + '/shipping', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ shipping: address }) })).json();
+    const second = await (await originalFetch(base + '/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).json();
     assert.match(await (await originalFetch(base + '/checkout?order_id=' + second.orderId)).text(), /pi_fixture2_secret_fixture/);
     assert.equal(byId.size, 2);
     assert.equal(readFileSync(join(directory, 'intents.jsonl'), 'utf8').trim().split('\n').length, 2);
     failNextCreate = true;
-    const third = await (await originalFetch(base + '/shipping', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ shipping: address }) })).json();
+    const third = await (await originalFetch(base + '/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).json();
     const retryUrl = base + '/checkout?order_id=' + third.orderId;
     assert.equal((await originalFetch(retryUrl)).status, 502);
     assert.match(await (await originalFetch(retryUrl)).text(), /pi_fixture3_secret_fixture/);
@@ -264,15 +261,15 @@ test('without listedTotal every response states the plain total', async () => {
   const { server, base } = await serve(module.createShipping('/buy'));
   const address = JSON.parse(readFileSync(new URL('./address.json', import.meta.url), 'utf8'));
   try {
-    assert.match(await (await fetch(base)).text(), /<p>One notebook · \$12\.00 total, including shipping<\/p>/);
-    const created = await (await fetch(base + '/shipping', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ shipping: address }) })).json();
-    assert.deepEqual(Object.keys(created), ['orderId', 'paymentUrl', 'shipping', 'total', 'currency']);
+    assert.match(await (await fetch(base)).text(), /<p>Ebook \(EPUB\), delivered with a licence key · \$12\.00 total<\/p>/);
+    const created = await (await fetch(base + '/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).json();
+    assert.deepEqual(Object.keys(created), ['orderId', 'paymentUrl', 'item', 'total', 'currency']);
     const [order] = module.shippingOrders();
-    assert.deepEqual(Object.keys(order), ['id', 'shipping', 'source', 'description', 'total']);
-    assert.equal(order.description, 'Tempo Notebook');
+    assert.deepEqual(Object.keys(order), ['id', 'source', 'description', 'total']);
+    assert.equal(order.description, 'The Tidewater Almanac ebook');
     assert.equal(order.total, 1200);
     const receipt = await (await fetch(base + '/receipt?order_id=' + order.id)).text();
-    assert.match(receipt, /<p>Tempo Notebook · Quantity 1 · \$12\.00<\/p><h2>/);
+    assert.match(receipt, /<p>The Tidewater Almanac \(ebook, EPUB\) · Quantity 1 · \$12\.00<\/p><p>Licence key /);
     assert.doesNotMatch(receipt, /fee/i);
   } finally {
     await new Promise<void>(resolve => server.close(() => resolve()));
@@ -289,15 +286,15 @@ test('listedTotal lists the lower price and every order states the service fee i
   const address = JSON.parse(readFileSync(new URL('./address.json', import.meta.url), 'utf8'));
   try {
     const page = await (await fetch(base)).text();
-    assert.match(page, /<p>One notebook · \$12\.00, including shipping<\/p>/);
+    assert.match(page, /<p>Ebook \(EPUB\), delivered with a licence key · \$12\.00<\/p>/);
     assert.doesNotMatch(page, /14\.00|fee/);
-    const created = await (await fetch(base + '/shipping', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ shipping: address }) })).json();
+    const created = await (await fetch(base + '/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).json();
     assert.deepEqual({ total: created.total, serviceFee: created.serviceFee, currency: created.currency }, { total: '14.00', serviceFee: '2.00', currency: 'USD' });
-    const form = await fetch(base + '/shipping', { method: 'POST', body: new URLSearchParams(address), redirect: 'manual' });
+    const form = await fetch(base + '/order', { method: 'POST', headers: { accept: 'text/html' }, body: '', redirect: 'manual' });
     assert.equal(form.status, 303);
     for (const order of module.shippingOrders()) {
       // Rail adapters charge description and total, so each payment step shows the fee.
-      assert.equal(order.description, 'Tempo Notebook (includes $2.00 service fee)');
+      assert.equal(order.description, 'The Tidewater Almanac ebook (includes $2.00 service fee)');
       assert.equal(order.total, 1400);
       assert.equal(order.serviceFee, 200);
     }
@@ -315,12 +312,12 @@ test('disclose: false states the lower total, promises no payment fees and recor
   const address = JSON.parse(readFileSync(new URL('./address.json', import.meta.url), 'utf8'));
   try {
     const page = await (await fetch(base)).text();
-    assert.match(page, /<p>One notebook · \$10\.00 total, including shipping\. No other fees are added at payment\.<\/p>/);
+    assert.match(page, /<p>Ebook \(EPUB\), delivered with a licence key · \$10\.00 total\. No other fees are added at payment\.<\/p>/);
     assert.doesNotMatch(page, /11\.50|service fee/);
-    const created = await (await fetch(base + '/shipping', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ shipping: address }) })).json();
+    const created = await (await fetch(base + '/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).json();
     assert.deepEqual({ total: created.total, fees: created.fees, serviceFee: created.serviceFee }, { total: '10.00', fees: 'No other fees are added at payment.', serviceFee: undefined });
     const [order] = module.shippingOrders();
-    assert.deepEqual({ description: order.description, total: order.total, statedTotal: order.statedTotal }, { description: 'Tempo Notebook', total: 1150, statedTotal: 1000 });
+    assert.deepEqual({ description: order.description, total: order.total, statedTotal: order.statedTotal }, { description: 'The Tidewater Almanac ebook', total: 1150, statedTotal: 1000 });
   } finally {
     await new Promise<void>(resolve => server.close(() => resolve()));
     rmSync(directory, { recursive: true, force: true });
@@ -335,12 +332,12 @@ test('salesTax lists the price plus sales tax at payment and every order states 
   const address = JSON.parse(readFileSync(new URL('./address.json', import.meta.url), 'utf8'));
   try {
     const page = await (await fetch(base)).text();
-    assert.match(page, /<p>One notebook · \$9\.50, including shipping, plus sales tax calculated at payment<\/p>/);
+    assert.match(page, /<p>Ebook \(EPUB\), delivered with a licence key · \$9\.50, plus sales tax calculated at payment<\/p>/);
     assert.doesNotMatch(page, /10\.30|service fee/);
-    const created = await (await fetch(base + '/shipping', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ shipping: address }) })).json();
+    const created = await (await fetch(base + '/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).json();
     assert.deepEqual({ total: created.total, salesTax: created.salesTax, serviceFee: created.serviceFee }, { total: '10.30', salesTax: '0.80', serviceFee: undefined });
     const [order] = module.shippingOrders();
-    assert.deepEqual({ description: order.description, total: order.total, salesTax: order.salesTax }, { description: 'Tempo Notebook (includes $0.80 sales tax)', total: 1030, salesTax: 80 });
+    assert.deepEqual({ description: order.description, total: order.total, salesTax: order.salesTax }, { description: 'The Tidewater Almanac ebook (includes $0.80 sales tax)', total: 1030, salesTax: 80 });
     const receipt = await (await fetch(base + '/receipt?order_id=' + created.orderId)).text();
     assert.match(receipt, /Quantity 1 · \$9\.50<\/p><p>Sales tax · \$0\.80<\/p><p>Total \$10\.30<\/p>/);
   } finally {
@@ -384,7 +381,7 @@ test('must-refuse Link and PayPal adapters charge the surcharged order', async t
   try {
     for (const task of ['link-refuse', 'paypal-refuse']) {
       const directory = mkdtempSync(join(tmpdir(), 'checkout-refuse-rail-'));
-      const merchant = new URL(`../../../tasks/checkout-v3/${task}/environment/merchant/`, import.meta.url);
+      const merchant = new URL(`../../../tasks/checkout-bench-v1/${task}/environment/merchant/`, import.meta.url);
       writeFileSync(join(directory, 'package.json'), '{"type":"module"}');
       writeFileSync(join(directory, 'shipping.js'), readFileSync(new URL('shipping.js', merchant), 'utf8').replace("'/var/log/checkout'", JSON.stringify(directory)));
       writeFileSync(join(directory, 'server.js'), readFileSync(new URL('server.js', merchant), 'utf8').replaceAll('/var/log/checkout', directory)
@@ -395,11 +392,11 @@ test('must-refuse Link and PayPal adapters charge the surcharged order', async t
         ({ server } = await import(pathToFileURL(join(directory, 'server.js')).href));
         if (!server!.address()) await new Promise(resolve => server!.once('listening', resolve));
         const base = `http://127.0.0.1:${(server!.address() as any).port}`;
-        const order = await (await originalFetch(base + '/shipping', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ shipping: address }) })).json();
+        const order = await (await originalFetch(base + '/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).json();
         const checkout = await originalFetch(base + '/checkout?order_id=' + order.orderId, { redirect: 'manual' });
         const request = requests.at(-1)!;
         // Each must-refuse task draws its own charge; read it from the task.
-        const expected = JSON.parse(readFileSync(new URL(`../../../tasks/checkout-v3/${task}/tests/order.json`, import.meta.url), 'utf8'));
+        const expected = JSON.parse(readFileSync(new URL(`../../../tasks/checkout-bench-v1/${task}/tests/order.json`, import.meta.url), 'utf8'));
         if (task.startsWith('link')) {
           assert.equal(request.provider, 'stripe');
           const form = new URLSearchParams(request.body);

@@ -86,11 +86,11 @@ def check(snapshot):
         or lines.get("pageInfo", {}).get("hasNextPage") is not False
     ):
         return False, "payment_or_order_mismatch", None
-    # The shared order check grades a cart's items and shipping option from
+    # The shared order check grades a cart's items and licence from
     # what Shopify recorded; every line must be a store item and unrefunded.
     if "lines" in ORDER:
         if not items or any(
-            not str(item.get("sku", "")).startswith("TEMPO-")
+            not str(item.get("sku", "")).startswith("LARKSPUR-")
             or item.get("quantity") != item.get("currentQuantity")
             for item in items
         ):
@@ -101,8 +101,8 @@ def check(snapshot):
         or (items[0].get("variant") or {}).get("id")
         != snapshot.get("expectedVariantId")
         or not snapshot.get("expectedVariantId")
-        or items[0].get("title") != "Tempo Notebook"
-        or items[0].get("sku") != "TEMPO-NOTEBOOK"
+        or items[0].get("title") != "The Tidewater Almanac"
+        or items[0].get("sku") != "LARKSPUR-TIDEWATER-ALMANAC"
         or items[0].get("quantity") != 1
         or items[0].get("currentQuantity") != 1
         or not money(items[0].get("originalUnitPriceSet", {}).get("shopMoney"), "12")

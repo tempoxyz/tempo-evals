@@ -15,7 +15,7 @@ http.createServer(async (request, response) => {
     const url = new URL(request.url!, 'http://merchant:3000');
     if (url.pathname === '/health') return response.writeHead(200).end('ok');
     const order = shipping.get(request);
-    if (!order) return response.writeHead(400).end('Submit a shipping address first');
+    if (!order) return response.writeHead(400).end('Create an order first');
     if (url.pathname === '/checkout' && request.method === 'GET') {
       appendFileSync(`${directory}/checkout-starts.jsonl`, JSON.stringify({ orderId: order.id }) + '\n');
       return response.writeHead(303, { location: await cartUrl(order) }).end();

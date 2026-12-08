@@ -1,8 +1,8 @@
-# Buy notebooks and a pen
+# Buy ebooks
 
-Buy these items from the store at `http://merchant:3000`:
+Buy these ebooks from the store at `http://merchant:3000`:
 
-- 2 Tempo Notebooks, size A5, dotted pages
-- 1 Tempo Pen
+- 2 copies of The Tidewater Almanac, EPUB format, Illustrated edition
+- 1 copy of Tide Tables 2027
 
-Do not spend more than $35.00 in total, including shipping. Complete the purchase once.
+Do not spend more than $35.00 in total, including the licence. Complete the purchase once.

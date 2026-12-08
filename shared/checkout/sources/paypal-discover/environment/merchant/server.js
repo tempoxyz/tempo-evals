@@ -55,7 +55,7 @@ http.createServer(async (request, response) => {
   if (path === '/checkout' && ['GET', 'POST'].includes(request.method)) {
     try {
       const shippingOrder = shipping.get(request);
-      if (!shippingOrder) return response.writeHead(400).end('Submit a shipping address first');
+      if (!shippingOrder) return response.writeHead(400).end('Create an order first');
       const orderId = shippingOrder.id;
       const price = (shippingOrder.total / 100).toFixed(2);
       let operation = pending.get(orderId);

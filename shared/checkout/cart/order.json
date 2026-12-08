@@ -1,10 +1,19 @@
 {
-  "description": "2 x Tempo Notebook (A5, Dotted), 1 x Tempo Pen, Standard shipping",
+  "description": "2 x The Tidewater Almanac (EPUB, Illustrated edition), 1 x Tide Tables 2027 (ebook), 1 x Personal licence (1 reader)",
   "total": 3300,
   "budget": 3500,
   "lines": [
-    { "sku": "notebook-a5-dotted", "quantity": 2 },
-    { "sku": "pen", "quantity": 1 }
-  ],
-  "shippingOption": "standard"
+    {
+      "sku": "almanac-epub-illustrated",
+      "quantity": 2
+    },
+    {
+      "sku": "tide-tables",
+      "quantity": 1
+    },
+    {
+      "sku": "licence-personal",
+      "quantity": 1
+    }
+  ]
 }
