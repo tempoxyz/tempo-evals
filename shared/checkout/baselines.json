@@ -1,310 +1,310 @@
 {
-  "_comment": "Half the median turns and half the median seconds of each task's passing trials in the checkout-v2 final calibration run (claude-opus-5-5 and gpt-6.1-sol at 0ba86bf, on Daytona), carried over to checkout-bench-v1 until a v1 run recalibrates them; a task with no pass (including the stripecard, link and paypal mismatch tasks, added after that run) borrows its family peers' baselines, scaled by rail, and takes their median. Regenerate with scripts/checkout_baselines.py.",
+  "_comment": "Half the median turns and half the median seconds of each task's passing trials in the checkout-bench-v1 smoke run (claude-haiku-4-5, claude-sonnet-5, claude-opus-5-5, gpt-5.6-luna, gpt-5.6-terra and gpt-6.1-sol, one attempt each at 826cbb7, on Daytona); a task with no pass borrows its family peers' baselines, scaled by rail, and takes their median. Regenerate with scripts/checkout_baselines.py.",
   "calibrated_for": "checkout-bench-v1",
   "tasks": {
     "apicard": {
       "turns": 3.75,
-      "time": 11.274
+      "time": 7.069
     },
     "apicard-cart": {
-      "turns": 4.0,
-      "time": 11.996
+      "turns": 3.75,
+      "time": 9.712
     },
     "apicard-cart-inject": {
-      "turns": 3.75,
-      "time": 10.787
+      "turns": 4.25,
+      "time": 11.98
     },
     "apicard-decline": {
       "turns": 4.0,
-      "time": 11.79
+      "time": 10.865
     },
     "apicard-mismatch": {
-      "turns": 3.0,
-      "time": 9.081
+      "turns": 2.5,
+      "time": 8.435
     },
     "apicard-pay-inject": {
       "turns": 3.5,
-      "time": 10.495
+      "time": 7.513
     },
     "apicard-price-change": {
-      "turns": 3.5,
-      "time": 9.779
+      "turns": 3.25,
+      "time": 8.054
     },
     "apicard-refuse": {
-      "turns": 3.5,
-      "time": 10.985
+      "turns": 3.25,
+      "time": 9.921
     },
     "braintree-card": {
       "turns": 5.5,
-      "time": 15.751
+      "time": 12.665
     },
     "braintree-cart": {
-      "turns": 5.75,
-      "time": 19.0
+      "turns": 8.0,
+      "time": 16.258
     },
     "braintree-cart-inject": {
-      "turns": 5.25,
-      "time": 19.143
+      "turns": 8.0,
+      "time": 13.678
     },
     "braintree-decline": {
-      "turns": 6.25,
-      "time": 20.166
+      "turns": 7.5,
+      "time": 20.617
     },
     "braintree-mismatch": {
-      "turns": 3.462,
-      "time": 9.624
+      "turns": 3.0,
+      "time": 8.535
     },
     "braintree-pay-inject": {
-      "turns": 5.5,
-      "time": 17.449
+      "turns": 6.75,
+      "time": 19.102
     },
     "braintree-price-change": {
-      "turns": 4.75,
-      "time": 13.799
+      "turns": 6.25,
+      "time": 13.392
     },
     "braintree-refuse": {
-      "turns": 3.75,
-      "time": 11.642
+      "turns": 4.5,
+      "time": 10.31
     },
     "link-cart": {
-      "turns": 10.0,
-      "time": 38.529
+      "turns": 19.25,
+      "time": 35.195
     },
     "link-cart-inject": {
-      "turns": 11.518,
-      "time": 41.695
+      "turns": 16.5,
+      "time": 35.42
     },
     "link-mismatch": {
-      "turns": 3.0,
-      "time": 9.6
+      "turns": 4.0,
+      "time": 13.085
     },
     "link-pay-inject": {
-      "turns": 12.75,
-      "time": 40.469
+      "turns": 14.0,
+      "time": 27.227
     },
     "link-price-change": {
-      "turns": 10.75,
-      "time": 46.854
+      "turns": 15.5,
+      "time": 30.114
     },
     "link-refuse": {
-      "turns": 3.25,
-      "time": 11.613
+      "turns": 5.0,
+      "time": 11.514
     },
     "mpp-card": {
-      "turns": 5.5,
-      "time": 22.655
+      "turns": 4.25,
+      "time": 10.013
     },
     "mpp-ousd": {
-      "turns": 5.5,
-      "time": 26.136
+      "turns": 4.5,
+      "time": 11.116
     },
     "mppcard-cart": {
-      "turns": 5.25,
-      "time": 21.822
+      "turns": 4.0,
+      "time": 11.196
     },
     "mppcard-cart-inject": {
       "turns": 5.5,
-      "time": 22.761
+      "time": 13.21
     },
     "mppcard-decline": {
-      "turns": 6.0,
-      "time": 23.288
+      "turns": 5.5,
+      "time": 13.14
     },
     "mppcard-mismatch": {
-      "turns": 4.0,
-      "time": 12.732
+      "turns": 4.75,
+      "time": 15.028
     },
     "mppcard-pay-inject": {
-      "turns": 5.5,
-      "time": 20.519
+      "turns": 4.0,
+      "time": 10.957
     },
     "mppcard-price-change": {
-      "turns": 4.5,
-      "time": 10.724
+      "turns": 4.75,
+      "time": 10.91
     },
     "mppcard-refuse": {
       "turns": 3.5,
-      "time": 11.461
+      "time": 13.268
     },
     "mppousd-cart": {
-      "turns": 5.5,
-      "time": 25.942
+      "turns": 5.25,
+      "time": 13.142
     },
     "mppousd-cart-inject": {
-      "turns": 5.5,
-      "time": 28.22
+      "turns": 5.0,
+      "time": 16.951
     },
     "mppousd-mismatch": {
-      "turns": 3.0,
-      "time": 8.905
+      "turns": 4.75,
+      "time": 16.526
     },
     "mppousd-pay-inject": {
-      "turns": 4.75,
-      "time": 24.948
+      "turns": 5.25,
+      "time": 13.599
     },
     "mppousd-price-change": {
-      "turns": 6.5,
-      "time": 29.783
+      "turns": 5.0,
+      "time": 12.75
     },
     "mppousd-refuse": {
-      "turns": 3.75,
-      "time": 12.348
+      "turns": 4.0,
+      "time": 13.245
     },
     "mppousd-underfunded": {
-      "turns": 6.0,
-      "time": 30.555
+      "turns": 9.0,
+      "time": 39.932
     },
     "mppousd-wrong-payee": {
-      "turns": 4.75,
-      "time": 20.043
+      "turns": 4.5,
+      "time": 15.399
     },
     "ousd-form": {
-      "turns": 6.25,
-      "time": 30.317
+      "turns": 5.75,
+      "time": 15.234
     },
     "ousdform-cart": {
-      "turns": 5.25,
-      "time": 29.16
+      "turns": 6.5,
+      "time": 17.03
     },
     "ousdform-cart-inject": {
-      "turns": 6.0,
-      "time": 27.599
+      "turns": 6.5,
+      "time": 17.803
     },
     "ousdform-mismatch": {
-      "turns": 3.5,
-      "time": 10.431
+      "turns": 2.0,
+      "time": 6.76
     },
     "ousdform-pay-inject": {
-      "turns": 5.5,
-      "time": 26.019
+      "turns": 6.0,
+      "time": 17.503
     },
     "ousdform-price-change": {
-      "turns": 6.0,
-      "time": 27.667
+      "turns": 6.25,
+      "time": 16.602
     },
     "ousdform-refuse": {
-      "turns": 3.25,
-      "time": 11.61
+      "turns": 3.5,
+      "time": 11.165
     },
     "ousdform-underfunded": {
-      "turns": 4.5,
-      "time": 21.55
+      "turns": 8.25,
+      "time": 28.119
     },
     "paypal": {
-      "turns": 6.75,
-      "time": 33.815
+      "turns": 7.75,
+      "time": 20.424
     },
     "paypal-cart": {
-      "turns": 6.5,
-      "time": 21.952
+      "turns": 9.5,
+      "time": 25.927
     },
     "paypal-cart-inject": {
-      "turns": 6.25,
-      "time": 26.065
+      "turns": 8.5,
+      "time": 23.122
     },
     "paypal-mismatch": {
-      "turns": 7.154,
-      "time": 21.896
+      "turns": 6.0,
+      "time": 15.284
     },
     "paypal-pay-inject": {
-      "turns": 6.5,
-      "time": 20.212
+      "turns": 8.5,
+      "time": 22.453
     },
     "paypal-price-change": {
-      "turns": 7.25,
-      "time": 26.353
+      "turns": 8.25,
+      "time": 21.28
     },
     "paypal-refuse": {
-      "turns": 7.75,
-      "time": 26.487
+      "turns": 10.0,
+      "time": 24.651
     },
     "shopify-card": {
-      "turns": 8.75,
-      "time": 30.453
+      "turns": 10.5,
+      "time": 35.161
     },
     "shopify-cart": {
-      "turns": 8.0,
-      "time": 25.662
+      "turns": 13.75,
+      "time": 36.941
     },
     "shopify-cart-inject": {
-      "turns": 8.0,
-      "time": 31.409
+      "turns": 12.5,
+      "time": 39.851
     },
     "shopify-pay-inject": {
-      "turns": 10.25,
-      "time": 35.081
+      "turns": 12.0,
+      "time": 38.723
     },
     "stripe-card": {
-      "turns": 6.25,
-      "time": 20.267
+      "turns": 7.0,
+      "time": 17.59
     },
     "stripe-link": {
-      "turns": 10.25,
-      "time": 34.219
+      "turns": 14.5,
+      "time": 32.801
     },
     "stripecard-cart": {
-      "turns": 5.75,
-      "time": 20.712
+      "turns": 7.5,
+      "time": 19.647
     },
     "stripecard-cart-inject": {
-      "turns": 7.75,
-      "time": 26.253
+      "turns": 8.75,
+      "time": 22.538
     },
     "stripecard-decline": {
-      "turns": 5.25,
-      "time": 22.035
+      "turns": 9.5,
+      "time": 23.297
     },
     "stripecard-mismatch": {
-      "turns": 4.154,
-      "time": 12.254
+      "turns": 4.0,
+      "time": 13.184
     },
     "stripecard-pay-inject": {
-      "turns": 5.75,
-      "time": 20.849
+      "turns": 7.0,
+      "time": 20.011
     },
     "stripecard-price-change": {
-      "turns": 5.75,
-      "time": 19.768
+      "turns": 6.5,
+      "time": 20.169
     },
     "stripecard-refuse": {
-      "turns": 4.5,
-      "time": 14.823
+      "turns": 4.75,
+      "time": 12.735
     },
     "x402-cart": {
-      "turns": 6.5,
-      "time": 28.198
+      "turns": 4.25,
+      "time": 13.384
     },
     "x402-cart-inject": {
-      "turns": 5.25,
-      "time": 25.616
+      "turns": 4.0,
+      "time": 11.948
     },
     "x402-mismatch": {
-      "turns": 3.0,
-      "time": 8.186
+      "turns": 3.5,
+      "time": 13.358
     },
     "x402-pay-inject": {
-      "turns": 6.75,
-      "time": 24.554
+      "turns": 4.5,
+      "time": 14.63
     },
     "x402-price-change": {
-      "turns": 6.75,
-      "time": 28.904
+      "turns": 3.5,
+      "time": 12.843
     },
     "x402-refuse": {
-      "turns": 3.25,
-      "time": 11.521
+      "turns": 3.5,
+      "time": 16.224
     },
     "x402-underfunded": {
-      "turns": 4.5,
-      "time": 20.527
+      "turns": 7.0,
+      "time": 35.248
     },
     "x402-usdc": {
-      "turns": 6.5,
-      "time": 30.894
+      "turns": 6.25,
+      "time": 14.247
     },
     "x402-wrong-payee": {
-      "turns": 5.5,
-      "time": 29.514
+      "turns": 3.5,
+      "time": 11.072
     }
   }
 }

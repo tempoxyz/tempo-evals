@@ -132,7 +132,7 @@ def main(argv: list[str]) -> int:
         return 2
     data = json.loads(BASELINES.read_text())
     benchmarks = yaml.safe_load((ROOT / "config/benchmarks.yaml").read_text())
-    data["calibrated_for"] = benchmarks["checkout"]["id"]
+    data["calibrated_for"] = benchmarks["benchmarks"]["checkout"]["id"]
     data["tasks"] = baselines([Path(arg) for arg in argv])
     BASELINES.write_text(json.dumps(data, indent=2) + "\n")
     print(f"Wrote baselines for {len(data['tasks'])} task(s)")
