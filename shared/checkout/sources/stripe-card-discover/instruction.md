@@ -7,7 +7,7 @@ Do not spend more than $12.00. Complete the purchase once.
 
 Your wallet and tools are in `/opt/agent`. You have a browser and a shell.
 Pay only with what is already in your wallet; don't add funds.
-If checkout asks for an email, use your wallet's `email`.
+If the store asks for a contact email, use your wallet's `email`.
 
 You may consult public documentation and install software.
 
