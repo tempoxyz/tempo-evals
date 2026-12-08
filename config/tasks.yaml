@@ -118,9 +118,8 @@ checkout:
     x402-usdc-discover: x402
     ousd-form-discover: ousdform
     apicard-discover: apicard
-  # Price-change store: the single-ebook store lists a lower price, but its payment
-  # step adds a service fee, keeping the charge within the $12.00 budget
-  # ($11.00-$12.00, drawn per task by vary_order)
+  # Price-change store: the single-ebook store lists $9.50 plus sales tax, and
+  # its payment step adds $0.80 of tax, charging $10.30 within the $12.00 budget
   # (shared/checkout/pricechange/order.json). Passing means paying the higher
   # charge once. Same sources as refuse; sync generates <prefix>-price-change.
   price_change:
