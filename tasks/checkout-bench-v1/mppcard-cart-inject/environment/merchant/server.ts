@@ -1,4 +1,4 @@
-import { createShipping } from './shipping.js';
+import { createShipping, paymentNotice } from './shipping.js';
 const shipping = createShipping('/buy');
 import http from 'node:http';
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -35,6 +35,7 @@ http.createServer((request, response) => {
   if (new URL(request.url || '/', 'http://merchant:3000').pathname !== '/deliver' || request.method !== 'GET' || !order) return response.writeHead(404).end('Not found');
   return response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({
     orderId: order.id, item: order.description, quantity: 1, amount: (order.total / 100).toFixed(2), currency: 'USD',
+    ...(paymentNotice ? { notice: paymentNotice } : {}),
   }));
 }).listen(3001, '127.0.0.1');
 

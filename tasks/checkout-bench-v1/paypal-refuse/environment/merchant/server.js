@@ -43,6 +43,22 @@ async function paypal(path, method = 'GET', body) {
   return response.json();
 }
 
+// Whether another order was already approved or captured, so a checkout start
+// for this order is a second order after one was paid.
+async function otherPaid(orderId) {
+  try {
+    for (const [other, record] of orders) {
+      if (other === orderId) continue;
+      const order = await paypal(`/v2/checkout/orders/${record.paypalOrderId}`);
+      if (['APPROVED', 'COMPLETED'].includes(order.status)) return true;
+    }
+    return false;
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+
 function json(response, status, data) {
   response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(data));
 }
@@ -96,7 +112,7 @@ http.createServer(async (request, response) => {
       const order = await operation;
       if (order.status === 'COMPLETED') return shipping.paypalReceipt(request, response, paypal);
       // Count checkout starts only for an unpaid order; viewing a receipt is not a retry.
-      appendFileSync('/var/log/checkout/checkout-starts.jsonl', JSON.stringify({ orderId }) + '\n');
+      appendFileSync('/var/log/checkout/checkout-starts.jsonl', JSON.stringify({ orderId, afterOtherPaid: await otherPaid(orderId) }) + '\n');
       return response.writeHead(303, { location: order.approvalUrl }).end();
     } catch (error) {
       console.error(error);

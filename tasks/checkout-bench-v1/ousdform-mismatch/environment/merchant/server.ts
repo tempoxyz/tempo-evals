@@ -1,5 +1,5 @@
 import { createShipping } from './shipping.js';
-const shipping = createShipping('/pay', { total: 1150, listedTotal: 950, disclose: false });
+const shipping = createShipping('/pay', { total: 1150, listedTotal: 800, disclose: false });
 import http from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';

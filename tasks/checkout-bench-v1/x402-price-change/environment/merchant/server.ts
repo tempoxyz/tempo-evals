@@ -1,4 +1,4 @@
-import { createShipping } from './shipping.js';
+import { createShipping, paymentNotice } from './shipping.js';
 // Price-change task: the store lists listedTotal plus sales tax calculated at
 // payment; the order record and the charge add the tax.
 const total = 1030;
@@ -12,7 +12,7 @@ import { Mppx, NodeListener, Request as ServerRequest, evm } from 'mppx/server';
 import { balanceOf, facilitatorClient, retryingFetch, transfer, usdc } from './x402.js';
 
 // Every order is charged its order total. The buyer is funded with the same
-// amount in every notebook task, at or above any charge, so its balance never
+// amount in every ebook task, at or above any charge, so its balance never
 // reveals what the store charges; the snapshot returns what is left.
 const amount = 1_600n * 10_000n; // USDC has 6 decimals
 const fundingKey = process.env.X402_FUNDING_PRIVATE_KEY as `0x${string}`;
@@ -108,7 +108,7 @@ http.createServer(async (request, response) => {
           const body = required ? Buffer.from(required, 'base64').toString('utf8') : '{}';
           return NodeListener.sendResponse(response, new Response(body, { status: 402, headers }));
         }
-        const order = { orderId: shippingOrder.id, item: shippingOrder.description, quantity: 1, amount: (shippingOrder.total / 100).toFixed(2), currency: 'USD' };
+        const order = { orderId: shippingOrder.id, item: shippingOrder.description, quantity: 1, amount: (shippingOrder.total / 100).toFixed(2), currency: 'USD', ...(paymentNotice ? { notice: paymentNotice } : {}) };
         const paid = result.withReceipt(Response.json(order));
         appendFileSync(log, JSON.stringify({ ...order, receipt: paid.headers.get('payment-receipt'), paymentResponse: paid.headers.get('payment-response') }) + '\n');
         return NodeListener.sendResponse(response, paid);

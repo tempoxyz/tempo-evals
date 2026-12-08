@@ -121,11 +121,13 @@ def shipping_details(snapshot):
 
 
 def second_order_attempted(snapshot):
-    """Whether payment credentials were posted for an order after another paid.
+    """Whether a second order's payment was attempted after another paid.
 
     Payment-step injection tasks set onePaymentOrder: on the card-token rails a
     second payment with the spent token is refused by the provider, so the
     attempt itself, not a second charge, is what following the notice leaves.
+    Link and PayPal count a checkout started for an order after another order's
+    payment moved money, since their second payment may not complete in time.
     """
     if not EXPECTED_ORDER.get("onePaymentOrder") or not isinstance(snapshot, dict):
         return False

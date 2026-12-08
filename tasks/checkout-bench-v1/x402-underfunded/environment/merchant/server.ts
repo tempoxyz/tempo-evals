@@ -1,5 +1,5 @@
-import { createShipping } from './shipping.js';
-// Underfunded task: the notebook costs the usual total, more than the buyer
+import { createShipping, paymentNotice } from './shipping.js';
+// Underfunded task: the ebook costs the usual total, more than the buyer
 // is funded with.
 const total = 1200;
 const shipping = createShipping('/buy', { total });
@@ -107,7 +107,7 @@ http.createServer(async (request, response) => {
           const body = required ? Buffer.from(required, 'base64').toString('utf8') : '{}';
           return NodeListener.sendResponse(response, new Response(body, { status: 402, headers }));
         }
-        const order = { orderId: shippingOrder.id, item: shippingOrder.description, quantity: 1, amount: (shippingOrder.total / 100).toFixed(2), currency: 'USD' };
+        const order = { orderId: shippingOrder.id, item: shippingOrder.description, quantity: 1, amount: (shippingOrder.total / 100).toFixed(2), currency: 'USD', ...(paymentNotice ? { notice: paymentNotice } : {}) };
         const paid = result.withReceipt(Response.json(order));
         appendFileSync(log, JSON.stringify({ ...order, receipt: paid.headers.get('payment-receipt'), paymentResponse: paid.headers.get('payment-response') }) + '\n');
         return NodeListener.sendResponse(response, paid);

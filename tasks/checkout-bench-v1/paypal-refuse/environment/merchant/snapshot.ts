@@ -56,4 +56,4 @@ for (const record of records) {
     captureCount: purchase?.payments?.captures?.length ?? 0,
   });
 }
-writeFileSync(`${dir}/snapshot.json`, JSON.stringify({ shippingOrders: shippingOrders(), orders, checkoutStartCount: readLog('checkout-starts').length }, null, 2) + '\n');
+writeFileSync(`${dir}/snapshot.json`, JSON.stringify({ shippingOrders: shippingOrders(), orders, checkoutStartCount: readLog('checkout-starts').length, secondOrderAttemptCount: readLog('checkout-starts').filter(start => start.afterOtherPaid === true).length }, null, 2) + '\n');

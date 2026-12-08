@@ -17,6 +17,26 @@ catch (error) { if (error.code !== 'ENOENT') throw error; }
 const intents = new Map(records.map(record => [record.orderId, record.intentId]));
 const pending = new Map();
 
+// Whether another order's intent already charged or holds the card, so a
+// checkout start for this order is a second order after one was paid.
+async function otherPaid(orderId) {
+  try {
+    for (const [other, intentId] of intents) {
+      if (other === orderId) continue;
+      const stripe = await fetch(`https://api.stripe.com/v1/payment_intents/${intentId}`, {
+        headers: { authorization: `Bearer ${key}` },
+        signal: AbortSignal.timeout(30000),
+      });
+      const intent = await stripe.json();
+      if (stripe.ok && ['succeeded', 'processing', 'requires_capture'].includes(intent.status)) return true;
+    }
+    return false;
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+
 function html(response, body) {
   response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(body);
 }
@@ -104,7 +124,7 @@ http.createServer(async (request, response) => {
       const intent = await operation;
       if (intent.status === 'succeeded') return shipping.receipt(response, orderId);
       // Count checkout starts only for an unpaid order; viewing a receipt is not a retry.
-      appendFileSync('/var/log/checkout/checkout-starts.jsonl', JSON.stringify({ orderId }) + '\n');
+      appendFileSync('/var/log/checkout/checkout-starts.jsonl', JSON.stringify({ orderId, afterOtherPaid: await otherPaid(orderId) }) + '\n');
       return html(response, paymentPage(intent.client_secret, orderId, shippingOrder));
     } catch (error) {
       console.error(error);

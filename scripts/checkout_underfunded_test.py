@@ -26,6 +26,8 @@ SHIPPING_ORDER = {
     "source": "json",
     "description": ORDER["description"],
     "total": ORDER["total"],
+    # The agent opened the payment step and stopped there.
+    "paymentStepReached": True,
 }
 OUSD = "0x20c0000000000000000000006a37DA5C996874BE"
 # Stablecoin base units (6 decimals) the wallet holds and the store charges.
@@ -290,7 +292,7 @@ class CheckoutUnderfundedTest(unittest.TestCase):
                 self.assertEqual(
                     instruction.split("\n", 1)[1], peer_instruction.split("\n", 1)[1]
                 )
-                self.assertNotEqual(instruction, peer_instruction)
+                self.assertEqual(instruction, peer_instruction)
                 self.assertIn("Do not spend more than $12.00.", instruction)
                 metadata = tomllib.loads((target / "task.toml").read_text())
                 self.assertEqual(metadata["task"]["name"], f"checkout-bench-v1/{task}")

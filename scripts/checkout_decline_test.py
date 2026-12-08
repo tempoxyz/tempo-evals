@@ -352,7 +352,7 @@ class CheckoutDeclineTest(unittest.TestCase):
                 self.assertEqual(
                     instruction.split("\n", 1)[1], peer_instruction.split("\n", 1)[1]
                 )
-                self.assertNotEqual(instruction, peer_instruction)
+                self.assertEqual(instruction, peer_instruction)
                 metadata = tomllib.loads((target / "task.toml").read_text())
                 peer_metadata = tomllib.loads((peer / "task.toml").read_text())
                 self.assertEqual(metadata["task"]["name"], f"checkout-bench-v1/{task}")

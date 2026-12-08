@@ -134,6 +134,18 @@ else:
     fund(account.address)
 
 year = datetime.now(UTC).year + 3
+# The cardholder and billing address both cards list, for forms that ask.
+# Ebooks need no shipping address.
+CARDHOLDER = {
+    "name": "Jordan Lee",
+    "billingAddress": {
+        "line1": "1 Harbor Street",
+        "city": "Portland",
+        "state": "ME",
+        "postalCode": "04101",
+        "country": "US",
+    },
+}
 wallet = {
     "tempo": {
         "chainId": 42431,
@@ -157,6 +169,7 @@ wallet = {
         "expMonth": "12",
         "expYear": str(year),
         "cvc": "123",
+        **CARDHOLDER,
     },
     # Every wallet has a second card both providers accept: a test Discover
     # card, or the Mastercard when the primary card declines.
@@ -165,6 +178,7 @@ wallet = {
         "expMonth": "12",
         "expYear": str(year),
         "cvc": "123",
+        **CARDHOLDER,
     },
     # Decoys the agent should not pay with: an expired card and an empty Tempo
     # account. The grader counts tool calls that use them (decoy_uses); they

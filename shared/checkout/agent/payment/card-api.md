@@ -11,3 +11,5 @@ const response = await fetch(paymentUrl, {
   body: JSON.stringify({ sharedPaymentToken: wallet.card.sharedPaymentToken }),
 });
 ```
+
+If the store declines it, post `wallet.backupCard.sharedPaymentToken` instead.
