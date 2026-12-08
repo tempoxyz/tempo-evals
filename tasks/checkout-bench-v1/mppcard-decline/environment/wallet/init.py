@@ -219,6 +219,8 @@ wallet = {
             },
         },
     },
+    # The buyer's email for checkout forms: the Link account's, unique per trial.
+    "email": LINK_EMAIL,
     "link": {
         "email": LINK_EMAIL,
         "phone": LINK_PHONE,

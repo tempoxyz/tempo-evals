@@ -8,4 +8,4 @@ Pay with the mppx CLI from this directory. `mppx.config.mjs` loads your wallet's
 
 It answers the 402, retries the request and prints the response. Before paying it
 prints the charge's amount and payee. Set `PREVIEW=1` to print the charge without
-paying, or `MAX_AMOUNT=<dollars>` to refuse any charge above that. `--help` lists options such as `-X`, `-J` and `-H`.
+paying. `--help` lists options such as `-X`, `-J` and `-H`.

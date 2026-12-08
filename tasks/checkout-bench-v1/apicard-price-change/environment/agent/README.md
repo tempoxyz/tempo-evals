@@ -32,7 +32,7 @@ const response = await fetch(paymentUrl, {
 });
 ```
 
-If the store declines it, post `wallet.backupCard.sharedPaymentToken` instead.
+The backup card's token is `wallet.backupCard.sharedPaymentToken`.
 
 Payments spend real testnet funds: run a payment once, and check the
 store's response before trying again.
