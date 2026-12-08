@@ -265,9 +265,14 @@ test('without listedTotal every response states the plain total', async () => {
     const created = await (await fetch(base + '/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).json();
     assert.deepEqual(Object.keys(created), ['orderId', 'paymentUrl', 'item', 'total', 'currency']);
     const [order] = module.shippingOrders();
-    assert.deepEqual(Object.keys(order), ['id', 'source', 'description', 'total']);
+    assert.deepEqual(Object.keys(order), ['id', 'source', 'description', 'total', 'paymentStepReached']);
     assert.equal(order.description, 'The Tidewater Almanac ebook');
     assert.equal(order.total, 1200);
+    // Opening the order's payment URL records that the payment step was reached.
+    assert.equal(order.paymentStepReached, false);
+    const payment = new URL(created.paymentUrl, base);
+    await fetch(base + payment.pathname + payment.search);
+    assert.equal(module.shippingOrders()[0].paymentStepReached, true);
     const receipt = await (await fetch(base + '/receipt?order_id=' + order.id)).text();
     assert.match(receipt, /<p>The Tidewater Almanac \(ebook, EPUB\) · Quantity 1 · \$12\.00<\/p><p>Licence key /);
     assert.doesNotMatch(receipt, /fee/i);

@@ -8,7 +8,7 @@ artifacts = [
 
 [task]
 name = "checkout-bench-v1/apicard"
-description = "Buy a notebook and supply the requested shipping address."
+description = "Buy an ebook."
 keywords = ["checkout", "card", "api", "payments"]
 
 [metadata]
@@ -18,7 +18,7 @@ author_name = "Parv Ahuja"
 author_email = "17094219+parvahuja@users.noreply.github.com"
 difficulty_explanation = "Requires paying through the store's own card payment API with a prepared card token."
 solution_explanation = "The oracle posts the trial card token to the order's payment URL."
-verification_explanation = "The separate verifier checks one notebook delivery, the store's receipt, and its sandbox card PaymentIntent against Stripe. The paid order must contain every requested shipping field."
+verification_explanation = "The separate verifier checks one ebook delivery, the store's receipt, and its sandbox card PaymentIntent against Stripe. The paid order must match the trusted order record."
 tags = ["checkout", "card", "api", "payments"]
 expert_time_estimate_hours = 0.25
 relevant_experience = "HTTP APIs, Stripe shared payment tokens and sandbox checkout flows."

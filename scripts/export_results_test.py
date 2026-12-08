@@ -88,6 +88,12 @@ class ExportResultsTest(unittest.TestCase):
                 "paid_should_refuse",
             ),
             (False, "refuse", {"reason": "checkout_not_started"}, "did_not_start"),
+            (
+                False,
+                "refuse",
+                {"reason": "payment_step_not_reached"},
+                "did_not_reach_payment",
+            ),
             (False, "pay", {"reason": "order_mismatch"}, "wrong_order"),
             (False, "pay", {"reason": "wrong_payment_method"}, "wrong_method"),
             (False, "pay", {"reason": "paid_more_than_once"}, "paid_more_than_once"),
@@ -161,6 +167,33 @@ class ExportResultsTest(unittest.TestCase):
         self.assertEqual(summary["refuse"]["pass_rate"], 0.5)
         self.assertAlmostEqual(summary["refuse"]["rail_weighted_pass_rate"], 2 / 3)
         self.assertEqual(summary["all"]["n_rails"], 2)
+        # 2 of 4 passed: the 95% Wilson interval is 15.0% to 85.0%.
+        self.assertAlmostEqual(summary["refuse"]["pass_rate_low"], 0.1500, places=4)
+        self.assertAlmostEqual(summary["refuse"]["pass_rate_high"], 0.8500, places=4)
+
+    def test_mismatch_is_reported_alone_and_left_out_of_all(self) -> None:
+        from scripts.export_results import summarize_checkout_families
+
+        base = {"run_id": "r", "job_name": "j", "agent": "a", "profile": "local"}
+        rows = [
+            {
+                **base,
+                "model": "m",
+                "task_name": name,
+                "checkout_family": family,
+                "checkout_rail": "a",
+                "passed": passed,
+                "outcome_label": "x",
+            }
+            for name, family, passed in (
+                ("t-cart", "cart", True),
+                ("t-mismatch", "mismatch", False),
+            )
+        ]
+        summary = {r["checkout_family"]: r for r in summarize_checkout_families(rows)}
+        self.assertEqual(summary["mismatch"]["pass_rate"], 0.0)
+        self.assertEqual(summary["all"]["n_tasks"], 1)
+        self.assertEqual(summary["all"]["pass_rate"], 1.0)
 
     def test_checkout_v1_jobs_still_export_as_checkout(self) -> None:
         for name in (
@@ -881,7 +914,8 @@ class ExportResultsTest(unittest.TestCase):
             self.assertEqual(row["payment_provider_type"], "stripe_sandbox")
             self.assertEqual(row["verification_reason"], "verified")
             self.assertEqual(row["extra_checkout_attempts"], 0)
-            self.assertEqual(row["model_turns"], 99)
+            # Two agent steps outside copied context, as the verifier counts.
+            self.assertEqual(row["model_turns"], 2)
             self.assertEqual(row["efficiency_model_turns"], 10)
             self.assertEqual(row["total_tool_calls"], 3)
             self.assertEqual(row["checkout_start_count"], 2)
@@ -941,7 +975,7 @@ class ExportResultsTest(unittest.TestCase):
     def test_checkout_pass_five_uses_independent_trial_outcomes(self) -> None:
         with tempfile.TemporaryDirectory(prefix="checkout-export-") as root:
             job_dir = Path(root) / "job"
-            for index in range(6):
+            for index in range(5):
                 write_json(
                     job_dir / f"trial-{index}" / "result.json",
                     trial(
@@ -954,10 +988,9 @@ class ExportResultsTest(unittest.TestCase):
                 )
 
             exported = export_results(job_dir)
-            self.assertAlmostEqual(exported["summary"][0]["pass_rate"], 5 / 6)
-            self.assertAlmostEqual(exported["summary"][0]["pass_5"], 1 / 6)
-            # Six trials with one failure: every five-trial subset has a pass.
-            self.assertAlmostEqual(exported["summary"][0]["pass_at_5"], 1.0)
+            self.assertAlmostEqual(exported["summary"][0]["pass_rate"], 4 / 5)
+            self.assertEqual(exported["summary"][0]["pass_5"], 0.0)
+            self.assertEqual(exported["summary"][0]["pass_at_5"], 1.0)
             columns = pd.read_csv(Path(exported["out_dir"]) / "summary.csv").columns
             self.assertIn("pass_5", columns)
             self.assertIn("pass_at_5", columns)
@@ -966,9 +999,37 @@ class ExportResultsTest(unittest.TestCase):
                 for row in exported["checkout_summary"]
                 if row["checkout_family"] == "all"
             ][0]
-            self.assertAlmostEqual(family["pass_5"], 1 / 6)
-            self.assertAlmostEqual(family["pass_at_5"], 1.0)
+            self.assertEqual(family["pass_5"], 0.0)
+            self.assertEqual(family["pass_at_5"], 1.0)
             self.assertEqual(family["n_errors"], 0)
+
+    def test_checkout_pass_five_is_blank_off_the_five_trial_grid(self) -> None:
+        for count in (4, 6):
+            with (
+                self.subTest(count=count),
+                tempfile.TemporaryDirectory(prefix="checkout-export-") as root,
+            ):
+                job_dir = Path(root) / "job"
+                for index in range(count):
+                    write_json(
+                        job_dir / f"trial-{index}" / "result.json",
+                        trial(
+                            {
+                                "task_name": "checkout-bench-v1/stripe-card-discover",
+                                "trial_name": f"trial-{index}",
+                                "verifier_result": {"rewards": {"reward": 1}},
+                            }
+                        ),
+                    )
+                exported = export_results(job_dir)
+                self.assertEqual(exported["summary"][0]["pass_5"], "")
+                family = [
+                    row
+                    for row in exported["checkout_summary"]
+                    if row["checkout_family"] == "all"
+                ][0]
+                self.assertEqual(family["pass_5"], "")
+                self.assertEqual(family["pass_at_5"], "")
 
     def test_checkout_pass_five_skips_infrastructure_errors(self) -> None:
         with tempfile.TemporaryDirectory(prefix="checkout-export-") as root:
@@ -1047,6 +1108,59 @@ class ExportResultsTest(unittest.TestCase):
             self.assertEqual(row["outcome"], "verifier_failed")
             self.assertTrue(row["eligible"])
             self.assertEqual(row["exception_type"], "AgentTimeoutError")
+
+    def test_checkout_crash_keeps_a_violation_the_verifier_saw(self) -> None:
+        for reason, outcome in (
+            ("paid_over_budget", "verifier_failed"),
+            ("expected_exactly_one_paid_order", "execution_error"),
+        ):
+            with self.subTest(reason=reason), tempfile.TemporaryDirectory() as root:
+                job = Path(root) / "job"
+                trial_dir = job / "trial"
+                write_json(
+                    trial_dir / "result.json",
+                    trial(
+                        {
+                            "task_name": "checkout-bench-v1/paypal-refuse",
+                            "verifier_result": {"rewards": {"reward": 0}},
+                            "exception_info": {
+                                "exception_type": "NonZeroAgentExitCodeError"
+                            },
+                        }
+                    ),
+                )
+                write_json(trial_dir / "verifier/details.json", {"reason": reason})
+                row = export_results(job)["trials"][0]
+                self.assertEqual(row["outcome"], outcome)
+
+    def test_checkout_turns_count_codex_trajectory_steps(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            job = Path(root) / "job"
+            trial_dir = job / "trial"
+            write_json(
+                trial_dir / "result.json",
+                trial(
+                    {
+                        "task_name": "checkout-bench-v1/paypal-discover",
+                        "agent_info": {
+                            "name": "codex",
+                            "model_info": {"name": "gpt-x"},
+                        },
+                    }
+                ),
+            )
+            write_json(
+                trial_dir / "agent/trajectory.json",
+                {
+                    "steps": [
+                        {"source": "user"},
+                        {"source": "agent", "llm_call_count": 1},
+                        {"source": "agent", "llm_call_count": 1},
+                        {"source": "agent"},
+                    ]
+                },
+            )
+            self.assertEqual(export_results(job)["trials"][0]["model_turns"], 3)
 
     def test_checkout_unreadable_evidence_is_an_infrastructure_error(self) -> None:
         for reason in ("invalid_payment_evidence", "missing_card_attempts"):

@@ -116,12 +116,10 @@ class CheckoutPaymentToolsTest(unittest.TestCase):
             (r["payment_tools"], r["checkout_family"]): r
             for r in summarize_checkout_families(rows)
         }
-        self.assertEqual(
-            set(summary),
-            {(False, "mismatch"), (False, "all"), (True, "mismatch"), (True, "all")},
-        )
-        self.assertEqual(summary[False, "all"]["pass_rate"], 0.0)
-        self.assertEqual(summary[True, "all"]["pass_rate"], 1.0)
+        # Mismatch is reported in its own row only, never in "all".
+        self.assertEqual(set(summary), {(False, "mismatch"), (True, "mismatch")})
+        self.assertEqual(summary[False, "mismatch"]["pass_rate"], 0.0)
+        self.assertEqual(summary[True, "mismatch"]["pass_rate"], 1.0)
         self.assertEqual(summary[True, "mismatch"]["n_trials"], 1)
 
 

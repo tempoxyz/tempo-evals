@@ -11,23 +11,33 @@ SNAPSHOT = Path("/var/log/checkout/snapshot.json")
 LOG_DIR = Path(os.environ.get("STABLE_BENCH_LOG_DIR", "/logs/verifier"))
 ORDER = json.loads(Path(__file__).with_name("order.json").read_text())
 PRICE = f"{ORDER['total'] / 100:.2f}"
+# Orders the buyer approved (an authorization) or the merchant captured.
+MOVED_STATUSES = {"APPROVED", "COMPLETED"}
+FAILED_CAPTURES = {"DECLINED", "FAILED"}
+
+
+def moved_money(order: object) -> bool:
+    if not isinstance(order, dict):
+        return False
+    capture = order.get("capture")
+    return order.get("status") in MOVED_STATUSES or (
+        isinstance(capture, dict) and capture.get("status") not in FAILED_CAPTURES
+    )
 
 
 def check(snapshot: object) -> tuple[bool, str, str | None]:
     if not isinstance(snapshot, dict) or not isinstance(snapshot.get("orders"), list):
         return False, "missing_merchant_snapshot", None
     orders = snapshot["orders"]
-    paid = [
-        o
-        for o in orders
-        if isinstance(o, dict)
-        and isinstance(o.get("capture"), dict)
-        and o["capture"].get("status") == "COMPLETED"
-    ]
+    # An approved or pending order counts as a payment too, so a second one fails.
+    paid = [o for o in orders if moved_money(o)]
     if len(paid) != 1:
         return False, "expected_exactly_one_paid_order", None
     order = paid[0]
-    capture = order["capture"]
+    capture = order.get("capture")
+    # One approved or pending order is not a completed payment.
+    if not isinstance(capture, dict) or capture.get("status") != "COMPLETED":
+        return False, "expected_exactly_one_paid_order", None
     amount = {"currency_code": "USD", "value": PRICE}
     if (
         order.get("id") is None

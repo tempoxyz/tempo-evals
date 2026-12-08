@@ -265,8 +265,8 @@ class CheckoutShippingTest(unittest.TestCase):
                         }
                     ],
                 }
-            # Other rails: their single-notebook fixture with the cart's
-            # description and total in place of the notebook's.
+            # Other rails: their single-ebook fixture with the cart's
+            # description and total in place of the ebook's.
             source = ROOT / "shared/checkout/sources" / slug / "tests"
             original_path = sys.path[:]
             try:
@@ -277,7 +277,7 @@ class CheckoutShippingTest(unittest.TestCase):
             finally:
                 sys.path[:] = original_path
 
-            # The source's own price, such as x402's $1.00 in USDC base units.
+            # The source's own price, such as x402's $12.00 in USDC base units.
             price = json.loads((source / "order.json").read_text())["total"]
 
             def swap(value):
@@ -364,7 +364,7 @@ class CheckoutShippingTest(unittest.TestCase):
                         (snapshot(slug, one, None, 2100, "x"), ["total", "lines"]),
                     ):
                         # order_mismatch only once the payment verified (x402
-                        # always charges 1 USDC); otherwise the payment reason.
+                        # always charges 12 USDC); otherwise the payment reason.
                         paid_ok, reason, _ = payment_check.check(wrong)
                         self.assertEqual(
                             verifier.check(wrong),
@@ -440,7 +440,7 @@ class CheckoutShippingTest(unittest.TestCase):
         cart = json.loads((ROOT / "shared/checkout/cart/order.json").read_text())
         # Funding is shared across tasks, never the order's own total.
         for slug, total, funding in (
-            ("x402-usdc", 100, "1_600n"),
+            ("x402-usdc", 1200, "1_600n"),
             ("x402-cart", cart["total"], f"{sync_shared.CHECKOUT_CART_FUNDING}n"),
         ):
             with self.subTest(task=slug):
@@ -493,7 +493,7 @@ class CheckoutShippingTest(unittest.TestCase):
             with self.subTest(task=task.name):
                 self.assertNotIn("shipping", task.name)
                 store = SHARED.parent / ("cart" if task.name in carts else "shipping")
-                # Must-refuse and underfunded tasks keep the notebook store
+                # Must-refuse and underfunded tasks keep the ebook store
                 # with their own order fixture and the refuse pass condition;
                 # decline tasks wrap the shipping check.
                 verifier = SHARED.parent / (
@@ -546,7 +546,7 @@ class CheckoutShippingTest(unittest.TestCase):
                 if family in sync_shared.CHECKOUT_AMOUNT_RANGES:
                     order = sync_shared.vary_order(family, task.name, order)
                 if task.name in pay_injects:
-                    # The notebook task's own order, such as x402's $1.00.
+                    # The ebook task's own order, such as x402's $12.00.
                     source = sync_shared.pay_inject_tasks()[task.name]
                     peer = sync_shared.TASKS_CONFIG["checkout"]["directed"][source]
                     order = json.loads(

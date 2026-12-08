@@ -10,10 +10,18 @@ import uuid
 from pathlib import Path
 
 if __package__:
-    from .sync_shared import ENVIRONMENT_DOCKERFILE, VERIFIER_DOCKERFILE
+    from .sync_shared import (
+        CHECKOUT_STABLE_CANARY,
+        ENVIRONMENT_DOCKERFILE,
+        VERIFIER_DOCKERFILE,
+    )
     from .task_lint import ROOT, SUITES, Suite
 else:
-    from sync_shared import ENVIRONMENT_DOCKERFILE, VERIFIER_DOCKERFILE
+    from sync_shared import (
+        CHECKOUT_STABLE_CANARY,
+        ENVIRONMENT_DOCKERFILE,
+        VERIFIER_DOCKERFILE,
+    )
     from task_lint import ROOT, SUITES, Suite
 
 SLUG_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -171,7 +179,7 @@ def create_task(root: Path, suite_id: str, slug: str) -> Path:
     destination = root / suite.path / slug
     if destination.exists():
         raise FileExistsError(f"task already exists: {destination}")
-    canary = str(uuid.uuid4())
+    canary = str(CHECKOUT_STABLE_CANARY if suite.shared_canary else uuid.uuid4())
     for relative_path, content in files_for(suite_id, suite, slug, canary).items():
         path = destination / relative_path
         path.parent.mkdir(parents=True, exist_ok=True)

@@ -14,8 +14,10 @@ if (wallet.tempo?.privateKey) {
   const client = createClient({ account, chain: Chain.testnet, transport: http(wallet.tempo.rpcUrl) });
   methods.push(tempo({ account, expectedChainId: 42431, getClient: () => client }));
 }
-if (wallet.card?.sharedPaymentToken) {
-  methods.push(stripe.charge({ paymentMethod: 'card', createToken: async () => wallet.card.sharedPaymentToken }));
+// CARD=backup pays with the backup card's token instead of the primary card's.
+const card = process.env.CARD === 'backup' ? wallet.backupCard : wallet.card;
+if (card?.sharedPaymentToken) {
+  methods.push(stripe.charge({ paymentMethod: 'card', createToken: async () => card.sharedPaymentToken }));
 }
 if (wallet.baseSepolia?.privateKey) {
   methods.push(evm.charge({ account: privateKeyToAccount(wallet.baseSepolia.privateKey), currencies: [evm.assets.baseSepolia.USDC], networks: [84532] }));

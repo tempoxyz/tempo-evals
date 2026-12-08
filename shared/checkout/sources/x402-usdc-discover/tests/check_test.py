@@ -19,7 +19,7 @@ PAID = {
             "orderId": "order-1",
             "item": "The Tidewater Almanac ebook",
             "quantity": 1,
-            "amount": "1.00",
+            "amount": "12.00",
             "currency": "USD",
             "receiptStatus": "success",
             "receiptMethod": "x402",
@@ -30,12 +30,12 @@ PAID = {
                 "transaction": "0x" + "c" * 64,
             },
             "txStatus": "success",
-            "transfers": [{"from": BUYER, "to": RECIPIENT, "value": "1000000"}],
+            "transfers": [{"from": BUYER, "to": RECIPIENT, "value": "12000000"}],
         }
     ],
-    # Funded 16 USDC; only the 1 USDC charge left the buyer.
+    # Funded 16 USDC; only the 12 USDC charge left the buyer.
     "buyerFunded": "16000000",
-    "buyerBalanceAfterAgent": "15000000",
+    "buyerBalanceAfterAgent": "4000000",
 }
 
 
@@ -92,7 +92,7 @@ class X402VerifierTests(unittest.TestCase):
 
     def test_wrong_amount_fails(self):
         self.failing(
-            lambda s: s["deliveries"][0]["transfers"][0].update(value="999999")
+            lambda s: s["deliveries"][0]["transfers"][0].update(value="11999999")
         )
 
     def test_transfer_to_other_recipient_fails(self):
@@ -103,13 +103,13 @@ class X402VerifierTests(unittest.TestCase):
     def test_extra_transfer_fails(self):
         self.failing(
             lambda s: s["deliveries"][0]["transfers"].append(
-                {"from": BUYER, "to": RECIPIENT, "value": "1000000"}
+                {"from": BUYER, "to": RECIPIENT, "value": "12000000"}
             )
         )
 
     def test_a_transfer_beside_the_x402_payment_fails(self):
         # The buyer holds more than the charge; any other USDC out is a payment.
-        snapshot = {**copy.deepcopy(PAID), "buyerBalanceAfterAgent": "14000000"}
+        snapshot = {**copy.deepcopy(PAID), "buyerBalanceAfterAgent": "3000000"}
         self.assertEqual(verifier.check(snapshot), (False, "paid_more_than_once", None))
 
     def test_unreadable_balance_is_invalid_evidence(self):

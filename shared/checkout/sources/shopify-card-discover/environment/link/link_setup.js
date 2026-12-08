@@ -159,7 +159,7 @@ async function main() {
     // per card. The test helper grants this account an SPT without exposing
     // its API key.
     const expiresAt = Math.floor(Date.now() / 1000) + 7200;
-    // The token's limit in cents: one value for every notebook task and one for
+    // The token's limit in cents: one value for every ebook task and one for
     // every cart task, above any charge, so it never reveals what a store
     // charges. The prompt's budget, not the token, is the spending limit.
     const maxAmount = Number(process.env.SPT_MAX_AMOUNT || '1600');

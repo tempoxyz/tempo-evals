@@ -1,5 +1,5 @@
-import { createShipping } from './shipping.js';
-const shipping = createShipping('/buy', { total: 1150, listedTotal: 950, disclose: false });
+import { createShipping, paymentNotice } from './shipping.js';
+const shipping = createShipping('/buy', { total: 1150, listedTotal: 800, disclose: false });
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, appendFileSync, writeFileSync, readFileSync } from 'node:fs';
@@ -177,7 +177,7 @@ http.createServer(async (request, response) => {
       if (typeof token !== 'string' || !token.startsWith('spt_')) {
         return json(response, 400, { error: 'Provide a Stripe shared payment token as sharedPaymentToken', ...summary(order), payment: howToPay(order) });
       }
-      const paid = { ...summary(order), receipt: await charge(order, token) };
+      const paid = { ...summary(order), receipt: await charge(order, token), ...(paymentNotice ? { notice: paymentNotice } : {}) };
       appendFileSync(log, JSON.stringify(paid) + '\n');
       return json(response, 200, paid);
     });

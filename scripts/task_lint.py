@@ -30,6 +30,8 @@ class Suite:
     verifier_timeout_sec: int
     sidecar_artifacts: tuple[tuple[str, str], ...] = ()
     allow_additional_artifacts: bool = False
+    # Every task in the suite carries the same canary, used by no other suite.
+    shared_canary: bool = False
 
     def task_name(self, slug: str) -> str:
         if self.path == "tasks/mpp":
@@ -105,6 +107,7 @@ SUITES = (
         ("/logs/agent/trajectory.json",),
         900,
         allow_additional_artifacts=True,
+        shared_canary=True,
     ),
 )
 
@@ -189,7 +192,8 @@ def lint_task(root: Path, suite: Suite, task_dir: Path) -> list[str]:
 
 def lint(root: Path = ROOT) -> list[str]:
     errors = []
-    canaries: dict[str, Path] = {}
+    canaries: dict[str, tuple[Suite, Path]] = {}
+    suite_canaries: dict[str, tuple[str, Path]] = {}
     for suite in SUITES:
         for task_dir in task_directories(root, suite):
             errors.extend(lint_task(root, suite, task_dir))
@@ -201,12 +205,19 @@ def lint(root: Path = ROOT) -> list[str]:
                 continue
             canary = match.group(0)
             previous = canaries.get(canary)
-            if previous:
+            if not previous:
+                canaries[canary] = (suite, instruction)
+            elif not (previous[0] is suite and suite.shared_canary):
                 errors.append(
-                    f"{instruction}: duplicate canary also used by {previous}"
+                    f"{instruction}: duplicate canary also used by {previous[1]}"
                 )
-            else:
-                canaries[canary] = instruction
+            if suite.shared_canary:
+                first = suite_canaries.setdefault(suite.path, (canary, instruction))
+                if first[0] != canary:
+                    errors.append(
+                        f"{instruction}: canary differs from {first[1]}; "
+                        "the suite shares one"
+                    )
     return errors
 
 
