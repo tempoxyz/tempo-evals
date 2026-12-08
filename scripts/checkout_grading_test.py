@@ -201,8 +201,8 @@ class CheckoutBaselinesTest(unittest.TestCase):
                 )
             self.assertEqual(
                 baselines([job]),
-                # Half the medians of the two passing trials; failures are skipped.
-                {"a": {"turns": 5, "time": 23.875}},
+                # A third of the medians of the two passing trials; failures are skipped.
+                {"a": {"turns": 3.333, "time": 15.917}},
             )
 
     def test_unmeasured_task_scales_its_family_by_rail(self) -> None:

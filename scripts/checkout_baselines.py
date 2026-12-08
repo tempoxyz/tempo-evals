@@ -2,10 +2,10 @@
 
 Usage: uv run python scripts/checkout_baselines.py JOB_DIR [JOB_DIR ...]
 
-Each task's baseline is half the median turns and half the median seconds of
-its passing trials, each taken separately: the median keeps one unusually fast
-trial from setting it, and halving it makes a typical passing trial score 0.5,
-so quality separates good runs from merely typical ones.
+Each task's baseline is a third of the median turns and a third of the median
+seconds of its passing trials, each taken separately: the median keeps one
+unusually fast trial from setting it, and dividing it by three makes a typical
+passing trial score 0.25, so only clearly efficient runs score well.
 A task without a passing trial borrows from its family (the same variant on
 other rails, such as mismatch): each peer's baseline is scaled by the median
 ratio between the two rails over the families both have measured (those
@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BASELINES = ROOT / "shared/checkout/baselines.json"
 TASKS = ROOT / "tasks/checkout-bench-v1"
 # A typical passing trial is this many baselines of work.
-TYPICAL_OVER_BASELINE = 2
+TYPICAL_OVER_BASELINE = 3
 # Retired payment-tools copies, measured under a different agent README.
 PAYMENT_TOOLS_SUFFIXES = ("-tools", "-assisted")
 FIELDS = {
