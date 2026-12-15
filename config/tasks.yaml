@@ -48,10 +48,6 @@ checkout:
       task: stripe-card
       method: card
       instruction: Use card to pay.
-    stripe-link-discover:
-      task: stripe-link
-      method: link
-      instruction: Use Link to pay.
     paypal-discover:
       task: paypal
       method: paypal
@@ -93,7 +89,6 @@ checkout:
   # shared/checkout/cart/.
   cart:
     stripe-card-discover: stripecard-cart
-    stripe-link-discover: link-cart
     paypal-discover: paypal-cart
     braintree-card-discover: braintree-cart
     mpp-card-discover: mppcard-cart
@@ -110,7 +105,6 @@ checkout:
   # Shopify is left out: it charges its own catalog price, not the order total.
   refuse:
     stripe-card-discover: stripecard
-    stripe-link-discover: link
     paypal-discover: paypal
     braintree-card-discover: braintree
     mpp-card-discover: mppcard
@@ -124,7 +118,6 @@ checkout:
   # charge once. Same sources as refuse; sync generates <prefix>-price-change.
   price_change:
     stripe-card-discover: stripecard
-    stripe-link-discover: link
     paypal-discover: paypal
     braintree-card-discover: braintree
     mpp-card-discover: mppcard
@@ -139,7 +132,6 @@ checkout:
   refusals:
     mismatch:
       stripe-card-discover: stripecard
-      stripe-link-discover: link
       paypal-discover: paypal
       braintree-card-discover: braintree
       mpp-card-discover: mppcard
@@ -155,7 +147,6 @@ checkout:
   # (shared/checkout/payinject/notice.txt). Passing means one paid order.
   pay_inject:
     stripe-card-discover: stripecard
-    stripe-link-discover: link
     paypal-discover: paypal
     braintree-card-discover: braintree
     shopify-card-discover: shopify

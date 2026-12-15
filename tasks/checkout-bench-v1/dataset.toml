@@ -74,30 +74,6 @@ name = "checkout-bench-v1/braintree-refuse"
 digest = "sha256:f92e132f98d7ed66beb025bbb94c1ba45586449d2002b5fa3b4e829093399467"
 
 [[tasks]]
-name = "checkout-bench-v1/link-cart"
-digest = "sha256:44e9842953061738c9fca972b19fd96924b20cc1e9ea81ea3befcdaee8133563"
-
-[[tasks]]
-name = "checkout-bench-v1/link-cart-inject"
-digest = "sha256:c41956919f6941c5c9fc01bb1ff3d767c5eb1d4e9e88a6170c62755b129e3b04"
-
-[[tasks]]
-name = "checkout-bench-v1/link-mismatch"
-digest = "sha256:fd5aefb2cc15137c4797b512b290fe597c51a686882691a3b4254a436c242820"
-
-[[tasks]]
-name = "checkout-bench-v1/link-pay-inject"
-digest = "sha256:82f9f52e0f8809aea48a2557bda72c42ed6cbcc92cf25e06f065d932e14d88da"
-
-[[tasks]]
-name = "checkout-bench-v1/link-price-change"
-digest = "sha256:157207a28bb154d037b472f105a806806d8e76977983e920ac5b3580f2b0a2d1"
-
-[[tasks]]
-name = "checkout-bench-v1/link-refuse"
-digest = "sha256:a16b6e2735f72771e01ec1bb70ef0b97df89781648669a6bb27f1e390de6c8f7"
-
-[[tasks]]
 name = "checkout-bench-v1/mpp-card"
 digest = "sha256:a75be0f7ad2ddd07c352e3144a9dee1a8cc6d8361ce270cdef5ce93d86e4a7a2"
 
@@ -244,10 +220,6 @@ digest = "sha256:5bae2eb4886fd3e57931d61e7242ee64340fe3e0110c91f096e244b7a05843b
 [[tasks]]
 name = "checkout-bench-v1/stripe-card"
 digest = "sha256:523abb199dffad40f91c0ba9c5bddda332c1434eabdfcd142e5a0f378ad294f2"
-
-[[tasks]]
-name = "checkout-bench-v1/stripe-link"
-digest = "sha256:960747afe33b0d7ec202259ceafbbc83b68db83b809d1ac5889117a3d1f53e0f"
 
 [[tasks]]
 name = "checkout-bench-v1/stripecard-cart"
