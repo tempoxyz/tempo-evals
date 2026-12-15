@@ -17,8 +17,7 @@ charge; and two a wrong-payee task, whose payment step pays an address other
 than the store's published one. Select them only with
 `--task-suite checkout`; the default and `all` jobs exclude them. The authored
 sources sync builds them from are in `shared/checkout/sources/` and are not
-part of the dataset; the Stripe Link source and its Link service stay there, but
-sync builds no tasks from them. An earlier internal version, the same task families
+part of the dataset. An earlier internal version, the same task families
 on a notebook store with required shipping, is reproducible at commit
 `caf95fbf`.
 
@@ -745,7 +744,7 @@ environment; task files and other suites' profiles are unchanged.
 
 ## Authoring
 
-The ten single-ebook discover tasks own their merchant, oracle and payment check
+The nine single-ebook discover tasks own their merchant, oracle and payment check
 (`tests/payment_check.py`); edit those there. Shared files are canonical in
 `shared/checkout/`, and `npm run sync` overwrites their copies in every task: the
 wallet and Link services (`wallet/`, into `environment/wallet/` and

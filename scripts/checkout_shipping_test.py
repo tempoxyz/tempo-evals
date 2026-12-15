@@ -95,7 +95,6 @@ class CheckoutShippingTest(unittest.TestCase):
                     paid = copy.deepcopy(fixture.PAID)
                     collection = {
                         "stripe-card-discover": "sessions",
-                        "stripe-link-discover": "intents",
                         "paypal-discover": "orders",
                     }.get(slug)
                     if collection:
@@ -304,7 +303,6 @@ class CheckoutShippingTest(unittest.TestCase):
                 paid["buyerFunded"] = str(funding * 10_000)
                 paid["buyerBalanceAfterAgent"] = str((funding - total) * 10_000)
             collection = {
-                "stripe-link-discover": "intents",
                 "paypal-discover": "orders",
             }.get(slug)
             return {collection: [paid]} if collection else paid

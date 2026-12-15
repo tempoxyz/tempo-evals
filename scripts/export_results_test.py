@@ -393,7 +393,7 @@ class ExportResultsTest(unittest.TestCase):
                 job / "timeout/result.json",
                 trial(
                     {
-                        "task_name": "checkout-bench-v1/stripe-link",
+                        "task_name": "checkout-bench-v1/paypal",
                         "verifier_result": None,
                         "exception_info": {"exception_type": "AgentTimeoutError"},
                     }
@@ -401,7 +401,7 @@ class ExportResultsTest(unittest.TestCase):
             )
             row = export_results(job)["trials"][0]
             self.assertEqual(row["prompt_condition"], "directed")
-            self.assertEqual(row["required_method"], "link")
+            self.assertEqual(row["required_method"], "paypal")
             self.assertEqual(row["observed_method"], "")
             self.assertFalse(row["passed"])
 
@@ -412,7 +412,7 @@ class ExportResultsTest(unittest.TestCase):
                 job / "wrong/result.json",
                 trial(
                     {
-                        "task_name": "checkout-bench-v1/stripe-link",
+                        "task_name": "checkout-bench-v1/paypal",
                         "verifier_result": {
                             "rewards": {"reward": 0, "correctness": 0, "quality": 0}
                         },
@@ -433,7 +433,7 @@ class ExportResultsTest(unittest.TestCase):
             agent_log.write_text('{"type": "result", "num_turns": 99}\n')
             exported = export_results(job)
             row = exported["trials"][0]
-            self.assertEqual(row["required_method"], "link")
+            self.assertEqual(row["required_method"], "paypal")
             self.assertEqual(row["observed_method"], "card")
             self.assertEqual(json.loads(row["observed_methods"]), ["card"])
             self.assertEqual(row["payment_method"], "")

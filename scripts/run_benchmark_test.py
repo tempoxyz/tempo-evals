@@ -384,7 +384,7 @@ invalid-name=ignored
 
     @unittest.skipUnless(shutil.which("docker"), "docker compose is not installed")
     def test_checkout_cloud_overlay_merges_with_committed_compose(self) -> None:
-        environment = Path("shared/checkout/sources/stripe-link-discover/environment")
+        environment = Path("shared/checkout/sources/stripe-card-discover/environment")
         compose_file = environment / "docker-compose.yaml"
         required = re.findall(r"\$\{([A-Z0-9_]+):\?", compose_file.read_text())
         env = {key: "test" for key in required} | {
@@ -794,7 +794,6 @@ invalid-name=ignored
         self,
     ) -> None:
         for slug, missing in (
-            ("stripe-link", "STRIPE_TEST_PUBLISHABLE_KEY"),
             ("paypal", "PAYPAL_SANDBOX_CLIENT_ID"),
             ("shopify-card", "SHOPIFY_SHOP"),
         ):

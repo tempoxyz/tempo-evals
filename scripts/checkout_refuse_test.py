@@ -51,22 +51,6 @@ UNPAID = {
             }
         ]
     },
-    "stripe-link-discover": {
-        "intents": [
-            {
-                "orderId": "order-1",
-                "id": "pi_one",
-                "livemode": False,
-                "status": "requires_payment_method",
-                "amount": ORDER["total"],
-                "amountReceived": 0,
-                "currency": "usd",
-                "paymentMethodTypes": ["card", "link"],
-                "paymentMethodType": None,
-            }
-        ],
-        "checkoutStartCount": 1,
-    },
     "paypal-discover": {
         "orders": [
             {
@@ -170,12 +154,6 @@ def moved(slug: str) -> list[dict]:
                 ]
             },
         ]
-    if slug == "stripe-link-discover":
-        intent = base["intents"][0]
-        return [
-            {**base, "intents": [{**intent, "status": status}]}
-            for status in ("succeeded", "processing", "requires_capture")
-        ] + [{**base, "intents": [{**intent, "amountReceived": 1}]}]
     if slug == "paypal-discover":
         order = base["orders"][0]
         return [
@@ -276,7 +254,6 @@ def paid_fixture(slug: str) -> dict:
     paid = copy.deepcopy(fixture.PAID)
     collection = {
         "stripe-card-discover": "sessions",
-        "stripe-link-discover": "intents",
         "paypal-discover": "orders",
     }.get(slug)
     return {collection: [paid]} if collection else paid

@@ -414,11 +414,11 @@ class CheckoutDeclineTest(unittest.TestCase):
                 }
                 self.assertEqual(generated, committed, task)
             config = copy.deepcopy(sync_shared.TASKS_CONFIG)
-            config["checkout"]["decline"] = {"stripe-link-discover": "link"}
+            config["checkout"]["decline"] = {"paypal-discover": "paypal"}
             with (
                 patch.object(sync_shared, "CHECKOUT_TASKS_DIR", checkout),
                 patch.object(sync_shared, "TASKS_CONFIG", config),
-                self.assertRaisesRegex(ValueError, "Link"),
+                self.assertRaisesRegex(ValueError, "PayPal sandbox buyer"),
             ):
                 sync_shared.sync_checkout_decline_variants()
 
