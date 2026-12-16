@@ -66,30 +66,6 @@
       "turns": 3.0,
       "time": 6.874
     },
-    "link-cart": {
-      "turns": 12.833,
-      "time": 23.463
-    },
-    "link-cart-inject": {
-      "turns": 11.0,
-      "time": 23.614
-    },
-    "link-mismatch": {
-      "turns": 2.667,
-      "time": 8.723
-    },
-    "link-pay-inject": {
-      "turns": 9.333,
-      "time": 18.151
-    },
-    "link-price-change": {
-      "turns": 10.333,
-      "time": 20.076
-    },
-    "link-refuse": {
-      "turns": 3.333,
-      "time": 7.676
-    },
     "mpp-card": {
       "turns": 2.833,
       "time": 6.675
@@ -237,10 +213,6 @@
     "stripe-card": {
       "turns": 4.667,
       "time": 11.727
-    },
-    "stripe-link": {
-      "turns": 9.667,
-      "time": 21.867
     },
     "stripecard-cart": {
       "turns": 5.0,

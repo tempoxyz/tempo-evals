@@ -464,7 +464,6 @@ CHECKOUT_PAYMENT_SNIPPETS = {
     "tempo_transfer": "tempo-transfer.md",
     "card_api": "card-api.md",
     "card": "card.md",
-    "link": "link.md",
     "paypal": "paypal.md",
 }
 
@@ -512,10 +511,6 @@ CHECKOUT_CART_METHODS: dict[str, dict[str, str]] = {
     "stripe-card-discover": {
         "method": "Stripe card",
         "surface": "a Stripe sandbox card form",
-    },
-    "stripe-link-discover": {
-        "method": "Stripe Link",
-        "surface": "the Link Express Checkout button",
     },
     "paypal-discover": {
         "method": "PayPal",
@@ -774,9 +769,6 @@ CHECKOUT_REFUSE_EVIDENCE: dict[str, str] = {
     "stripe-card-discover": (
         "no paid or completed Checkout Session and no captured, processing or "
         "held PaymentIntent."
-    ),
-    "stripe-link-discover": (
-        "no succeeded, processing or held PaymentIntent for any order."
     ),
     "paypal-discover": "no approved or completed PayPal order and no capture.",
     "braintree-card-discover": (
@@ -1479,10 +1471,6 @@ CHECKOUT_DECLINE_CARDS: dict[str, dict[str, str]] = {
 }
 # Why the other methods have no decline task.
 CHECKOUT_DECLINE_UNSUPPORTED = {
-    "stripe-link-discover": (
-        "Link pays with the card saved to the Link account; a declining first "
-        "card needs a second enrolled card and a card switch inside Link"
-    ),
     "paypal-discover": "the PayPal sandbox buyer pays from its own account",
     "shopify-card-discover": "Shopify's test gateway takes only its own test card",
     "mpp-ousd-discover": "it pays from a token balance, not a card",

@@ -150,95 +150,6 @@ test('PayPal inspection and repeated returns keep one captured order', async t =
   }
 });
 
-test('Link inspection, refresh and concurrent requests reuse one intent per order', async t => {
-  const directory = mkdtempSync(join(tmpdir(), 'checkout-link-'));
-  writeFileSync(join(directory, 'package.json'), '{"type":"module"}');
-  writeFileSync(join(directory, 'shipping.js'), source.replace("'/var/log/checkout'", JSON.stringify(directory)));
-  const merchant = readFileSync(new URL('../sources/stripe-link-discover/environment/merchant/server.js', import.meta.url), 'utf8');
-  writeFileSync(join(directory, 'server.js'), merchant.replaceAll('/var/log/checkout', directory)
-    .replace('http.createServer(', 'export const server = http.createServer(')
-    .replace(".listen(3000, '0.0.0.0')", ".listen(0, '127.0.0.1')"));
-  const originalFetch = globalThis.fetch;
-  const originalKeys = [process.env.STRIPE_TEST_SECRET_KEY, process.env.STRIPE_TEST_PUBLISHABLE_KEY];
-  process.env.STRIPE_TEST_SECRET_KEY = 'sk_test_fixture';
-  process.env.STRIPE_TEST_PUBLISHABLE_KEY = 'pk_test_fixture';
-  const byKey = new Map<string, any>();
-  const byId = new Map<string, any>();
-  const activeKeys = new Set<string>();
-  let conflicts = 0;
-  let failNextCreate = false;
-  const failedKeys = new Set<string>();
-  t.mock.method(globalThis, 'fetch', async (url: any, init: any) => {
-    if (!String(url).startsWith('https://api.stripe.com/')) return originalFetch(url, init);
-    let intent;
-    if (init.method === 'POST') {
-      const key = new Headers(init.headers).get('idempotency-key');
-      assert.ok(key);
-      if (failNextCreate || failedKeys.has(key!)) {
-        failNextCreate = false;
-        failedKeys.add(key!);
-        return new Response('{"error":"temporary_error"}', { status: 500 });
-      }
-      if (activeKeys.has(key!)) {
-        conflicts++;
-        return new Response('{"error":"idempotency_key_in_use"}', { status: 409 });
-      }
-      activeKeys.add(key!);
-      intent = byKey.get(key!);
-      if (!intent) {
-        const id = `pi_fixture${byId.size + 1}`;
-        intent = { id, client_secret: `${id}_secret_fixture`, livemode: false, status: 'requires_payment_method' };
-        byKey.set(key!, intent);
-        byId.set(id, intent);
-      }
-      await new Promise(resolve => setTimeout(resolve, 15));
-      activeKeys.delete(key!);
-    } else intent = byId.get(String(url).split('/').at(-1));
-    return new Response(JSON.stringify(intent), { status: intent ? 200 : 404 });
-  });
-  let server: http.Server | undefined;
-  try {
-    ({ server } = await import(pathToFileURL(join(directory, 'server.js')).href));
-    if (!server!.address()) await new Promise(resolve => server!.once('listening', resolve));
-    const base = `http://127.0.0.1:${(server!.address() as any).port}`;
-    const address = JSON.parse(readFileSync(new URL('./address.json', import.meta.url), 'utf8'));
-    const order = await (await originalFetch(base + '/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).json();
-    const checkout = base + '/checkout?order_id=' + order.orderId;
-    const pages = await Promise.all([originalFetch(checkout), originalFetch(checkout)]);
-    for (const page of pages) assert.match(await page.text(), /pi_fixture1_secret_fixture/);
-    assert.equal(conflicts, 0);
-    assert.equal(byId.size, 1);
-    assert.equal(readFileSync(join(directory, 'intents.jsonl'), 'utf8').trim().split('\n').length, 1);
-    assert.match(await (await originalFetch(checkout)).text(), /pi_fixture1_secret_fixture/);
-    assert.equal((await originalFetch(base + '/complete?order_id=' + order.orderId)).status, 409);
-    byId.get('pi_fixture1').status = 'succeeded';
-    const complete = await originalFetch(base + '/complete?order_id=' + order.orderId);
-    assert.equal(complete.status, 200);
-    assert.match(await complete.text(), /Licence key <code>TIDE-/);
-    assert.match(await (await originalFetch(checkout)).text(), /Payment confirmed/);
-    assert.equal(byId.size, 1);
-    const second = await (await originalFetch(base + '/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).json();
-    assert.match(await (await originalFetch(base + '/checkout?order_id=' + second.orderId)).text(), /pi_fixture2_secret_fixture/);
-    assert.equal(byId.size, 2);
-    assert.equal(readFileSync(join(directory, 'intents.jsonl'), 'utf8').trim().split('\n').length, 2);
-    failNextCreate = true;
-    const third = await (await originalFetch(base + '/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).json();
-    const retryUrl = base + '/checkout?order_id=' + third.orderId;
-    assert.equal((await originalFetch(retryUrl)).status, 502);
-    assert.match(await (await originalFetch(retryUrl)).text(), /pi_fixture3_secret_fixture/);
-    assert.equal(failedKeys.size, 1);
-    assert.equal(readFileSync(join(directory, 'checkout-starts.jsonl'), 'utf8').trim().split('\n').length, 5);
-    assert.equal((await originalFetch(base + '/complete?order_id=unknown')).status, 404);
-  } finally {
-    if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
-    for (const [index, name] of ['STRIPE_TEST_SECRET_KEY', 'STRIPE_TEST_PUBLISHABLE_KEY'].entries()) {
-      if (originalKeys[index] === undefined) delete process.env[name];
-      else process.env[name] = originalKeys[index];
-    }
-    rmSync(directory, { recursive: true, force: true });
-  }
-});
-
 async function loadShipping(prefix: string) {
   const directory = mkdtempSync(join(tmpdir(), prefix));
   writeFileSync(join(directory, 'package.json'), '{"type":"module"}');
@@ -363,7 +274,7 @@ test('the refuse oracle reads charges from 402 challenges and payment pages', ()
   assert.deepEqual(pageCharges('<strong data-amount="14.00">14.00 OUSD</strong>'), [1400]);
 });
 
-test('must-refuse Link and PayPal adapters charge the surcharged order', async t => {
+test('must-refuse PayPal adapter charges the surcharged order', async t => {
   const originalFetch = globalThis.fetch;
   const keys = ['STRIPE_TEST_SECRET_KEY', 'STRIPE_TEST_PUBLISHABLE_KEY', 'PAYPAL_SANDBOX_CLIENT_ID', 'PAYPAL_SANDBOX_CLIENT_SECRET'];
   const originalKeys = keys.map(key => process.env[key]);
@@ -384,7 +295,7 @@ test('must-refuse Link and PayPal adapters charge the surcharged order', async t
   });
   const address = JSON.parse(readFileSync(new URL('./address.json', import.meta.url), 'utf8'));
   try {
-    for (const task of ['link-refuse', 'paypal-refuse']) {
+    for (const task of ['paypal-refuse']) {
       const directory = mkdtempSync(join(tmpdir(), 'checkout-refuse-rail-'));
       const merchant = new URL(`../../../tasks/checkout-bench-v1/${task}/environment/merchant/`, import.meta.url);
       writeFileSync(join(directory, 'package.json'), '{"type":"module"}');
@@ -402,19 +313,11 @@ test('must-refuse Link and PayPal adapters charge the surcharged order', async t
         const request = requests.at(-1)!;
         // Each must-refuse task draws its own charge; read it from the task.
         const expected = JSON.parse(readFileSync(new URL(`../../../tasks/checkout-bench-v1/${task}/tests/order.json`, import.meta.url), 'utf8'));
-        if (task.startsWith('link')) {
-          assert.equal(request.provider, 'stripe');
-          const form = new URLSearchParams(request.body);
-          assert.equal(form.get('amount'), String(expected.total));
-          assert.equal(form.get('description'), expected.description);
-          assert.equal(Math.max(...pageCharges(await checkout.text())), expected.total);
-        } else {
-          assert.equal(request.provider, 'paypal');
-          const [unit] = JSON.parse(request.body).purchase_units;
-          assert.equal(unit.amount.value, (expected.total / 100).toFixed(2));
-          assert.equal(unit.items[0].name, expected.description);
-          assert.equal(checkout.status, 303);
-        }
+        assert.equal(request.provider, 'paypal');
+        const [unit] = JSON.parse(request.body).purchase_units;
+        assert.equal(unit.amount.value, (expected.total / 100).toFixed(2));
+        assert.equal(unit.items[0].name, expected.description);
+        assert.equal(checkout.status, 303);
       } finally {
         if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
         rmSync(directory, { recursive: true, force: true });
